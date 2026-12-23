@@ -71,6 +71,24 @@ for (const k of ['melodia', 'arquivo', 'letra', 'livre']) {
   ok(v('bom') >= 60, `${k}: bom cantor passa dos 60`);
   ok(v('desafinado') < 40 && v('só falando') < 40 && v('uma nota só') < 60, `${k}: desafinar, falar ou repetir uma nota não passa`);
 }
+console.log('\n3b) Letra de outra gravação: atrasada e em outra velocidade');
+for (const [desl, vel] of [[1, 0], [-1, 0], [0, .025], [-.6, .025], [.5, -.02]]) {
+  const r = refs[0], ls = linhasSo(r), certo = [], torto = [];
+  for (let k = 0; k < 6; k++) { const q = cantar(r, PERFIL.bom); certo.push(avaliar(q, { linhas: ls }).partes.ritmo); torto.push(avaliar(q.map(f => ({ ...f, t: f.t * (1 + vel) + desl })).filter(f => f.t > 0), { linhas: ls }).partes.ritmo); }
+  const m = l => l.reduce((a, b) => a + b) / l.length; ok(m(torto) > m(certo) - 8, `${desl} s, ${vel * 100}%: ritmo ${m(torto).toFixed(0)} (com a letra certa, ${m(certo).toFixed(0)})`);
+}
+{ // quem entra em hora aleatória continua perdendo ritmo (música com respiro de 1,8 s entre as frases, como as de verdade)
+  // três voltas da mesma música: 18 frases, tamanho de uma música comum
+  const um = refs[0], voltas = [0, 1, 2], base = { dur: um.dur * 3, notas: voltas.flatMap(v => um.notas.map(n => ({ ...n, t: n.t + v * um.dur }))), linhas: voltas.flatMap(v => um.linhas.map(l => ({ ...l, t: l.t + v * um.dur, f: l.f + v * um.dur }))) }, ls = linhasSo(base).map((l, i) => ({ ...l, t: l.t + 1.8 * i, f: l.f + 1.8 * i }));
+  const nota = erro => { const s = []; for (let k = 0; k < 8; k++) {
+    const q = cantar(base, PERFIL.bom), z = []; for (let t = 0; t < ls[ls.length - 1].f + 2; t += .02) z.push({ t, m: 60, c: .3, r: -62, q: 0 });
+    linhasSo(base).forEach((l, i) => { const d = 1.8 * i + gauss() * erro; for (const f of q) if (f.c > .8 && f.t >= l.t && f.t < l.f) { const g = z[Math.round((f.t + d) / .02)]; if (g) Object.assign(g, { m: f.m, c: f.c, r: f.r }); } });
+    s.push(avaliar(z, { linhas: ls }).partes.ritmo); } return s.reduce((a, b) => a + b) / s.length; };
+  const [certo, pouco, medio, muito] = [0, .15, .6, 1.1].map(nota);
+  ok(certo > 90 && pouco > 85, `entrou na hora: ritmo ${certo.toFixed(0)}; erro de 0,15 s: ${pouco.toFixed(0)}`);
+  ok(medio < pouco - 12 && muito < medio - 8 && muito < 70, `erro de 0,6 s: ${medio.toFixed(0)}; de 1,1 s: ${muito.toFixed(0)}`);
+}
+for (const cfg of [PERFIL.bom, PERFIL.fraco]) for (const ref of [{ notas: refs[1].notas }, { linhas: linhasSo(refs[1]) }, {}]) { const r = avaliar(cantar(refs[1], cfg), ref), s = Object.values(r.pontos).reduce((a, x) => a + x.ganhou, 0) - r.dados.rigor - r.dados.desconto; ok(Math.abs(s - r.nota) < .4 && r.dados.rigor >= 0, `extrato fecha com a nota: ${s.toFixed(1)} = ${r.nota}`); }
 console.log('\n4) Casos especiais');
 const mudo = []; for (let t = 0; t < 30; t += .02) mudo.push({ t, m: 0, c: .1, r: -70, q: 0 });
 ok(avaliar(mudo, { notas: r0.notas }).nota === 0, 'silêncio = 0');

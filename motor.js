@@ -191,11 +191,37 @@
   }
   const ponderada = (l, val) => { let s = 0, p = 0; for (const x of l) { const v = val(x); if (v == null) continue; s += v * x.peso; p += x.peso; } return p ? s / p : 0; };
 
+  /* Encaixa a letra na música que está tocando de verdade.
+     A letra publicada quase sempre foi cronometrada em OUTRA gravação: ela pode começar antes ou depois (l)
+     e andar um pouco mais rápido ou devagar (k). Isso é defeito da letra, não do cantor, então não desconta nota.
+     Procura primeiro de longe em longe e depois refina em volta do melhor. */
+  function encaixar(fs, linhas) {
+    const t0 = linhas[0].t, retoma = []; let calou = -9;
+    for (const f of fs) if (f.v) { if (f.t - calou > 0.2) retoma.push(f); calou = f.t; }
+    const mede = (l, k) => {
+      const x = linhas.map((li, n) => {
+        const c = li.t + l + k * (li.t - t0), f = li.f + l + k * (li.f - t0);
+        const v = fatia(fs, c, f), cob = v.length ? v.filter(q => q.v).length / v.length : 0;
+        // entrada = a retomada da voz (depois de um respiro) mais perto da hora certa; sem respiro por perto, a frase foi emendada
+        let a = null; for (const o of fatia(retoma, c - 1, c + 1.2)) if (a == null || Math.abs(o.t - c) < Math.abs(a)) a = o.t - c;
+        const emenda = a == null && fatia(fs, c - 0.1, c + 0.3).some(q => q.v);
+        return { t: li.t, peso: li.f - li.t, cob, a, emenda, pausa: n > 0 && li.t - linhas[n - 1].f > 0.8, ent: emenda ? 0.4 : a == null ? null : Math.abs(a), txt: li.txt };
+      });
+      return { l, k, t0, mel: x, v: ponderada(x, y => y.cob) + ponderada(x, y => y.ent == null ? 0 : rampa(y.ent, 0.15, 0.9)) - Math.abs(l) * 0.04 - Math.abs(k) * 1.5 };
+    };
+    let m = mede(0, 0); const tenta = (l, k) => { const x = mede(l, k); if (x.v > m.v) m = x; };
+    // velocidade só dá para medir com tempo de música suficiente
+    const ks = linhas.length > 7 && linhas[linhas.length - 1].t - t0 > 25 ? [-0.03, 0, 0.03] : [0];
+    for (const k of ks) for (let l = -1.2; l <= 1.55; l += 0.25) tenta(l, k);
+    const b = m; for (const k of ks.length > 1 ? [-0.02, -0.01, 0, 0.01, 0.02] : [0]) for (const l of [-0.2, -0.1, 0, 0.1, 0.2]) tenta(b.l + l, b.k + k);
+    return m;
+  }
+
   /* avaliar(quadros, ref, corte)
      ref = { ate, tempo?, notas?, linhas?, croma?, nivelVoz? }  (nivelVoz = volume da voz no teste de microfone)  — quanto mais referência, mais precisa a nota
      Devolve { nota, partes: {afinacao, ritmo, firmeza, presenca, expressao}, dados } */
   function avaliar(quadros, ref, corte = -48) {
-    const zero = { nota: 0, partes: { afinacao: 0, ritmo: 0, firmeza: 0, presenca: 0, expressao: 0 }, pontos: null, dados: { voz: 0, teto: ref.notas ? 100 : ref.croma ? 96 : 92 } };
+    const zero = { nota: 0, partes: { afinacao: 0, ritmo: 0, firmeza: 0, presenca: 0, expressao: 0 }, pontos: null, dados: { voz: 0, teto: 100 } };
     if (quadros.length < 20) return zero;
     const sep = separar(quadros, corte, ref.nivelVoz), pct = Math.round((1 - sep.pureza) * 100);
     const fs = limpar(sep.v), voz = fs.filter(f => f.v), dt = mediana(fs.slice(1).map((f, i) => f.t - fs[i].t)) || 0.02;
@@ -212,7 +238,7 @@
     if (humana(segs) < 0.004) { confia = 0; dados.origem = 'instrumento'; }
     else if (ouviu > 6 && confia < 0.1) { confia = 0; dados.origem = 'musica'; }
     const p = {};
-    let fator = 1, teto = 100;
+    let fator = 1; const teto = 100;
 
     /* ---- Firmeza: notas longas sem tremer nem escorregar ---- */
     const longas = segs.filter(s => s.f - s.t > 0.24).map(s => ({ ...tremor(s), peso: Math.min(s.f - s.t, 1.5) }));
@@ -228,7 +254,7 @@
 
     const notas = ref.notas && ref.notas.filter(n => n.t + n.d <= ate);
     const linhas = ref.linhas && ref.linhas.filter(l => l.f <= ate);
-
+    
     if (notas && notas.length) {
       /* ==== Temos a melodia: compara nota por nota ==== */
       // O som leva um tempo para sair da caixa e voltar pelo microfone; acha esse atraso sozinho.
@@ -268,7 +294,6 @@
       // Quem canta uma nota só não está cantando uma música
       const variedade = limita(new Set(nts.map(n => Math.round(n.m - desl))).size / 5);
       p.afinacao = (0.6 * grade + 0.4 * tom) * (0.4 + 0.6 * variedade) * (0.4 + 0.6 * partida);
-      teto = 92; // sem melodia de referência não dá para garantir uma nota perfeita
 
       if (ref.croma) {
         /* Temos o arquivo da música: a nota cantada precisa existir no que está tocando */
@@ -277,29 +302,21 @@
           const v = [C.q[i - 1], C.q[i], C.q[i + 1]].filter(Boolean).map(x => x[pc]);
           return v.length ? Math.max(...v) : null;
         }).filter(x => x != null) : [];
-        if (bate.length > 40) { dados.casaMusica = Math.round(media(bate) * 100); p.afinacao = 0.5 * p.afinacao + 0.5 * limita((media(bate) - 0.38) / 0.4); teto = 96; }
+        if (bate.length > 40) { dados.casaMusica = Math.round(media(bate) * 100); p.afinacao = 0.5 * p.afinacao + 0.5 * limita((media(bate) - 0.38) / 0.4); }
       }
 
       if (linhas && linhas.length) {
         /* Temos a letra sincronizada: confere entrada das frases e silêncio nas pausas */
-        let lag = 0, top = -9, mel = null;
-        for (let l = -1.2; l <= 1.5; l += 0.1) {
-          const x = linhas.map(li => {
-            const v = fatia(fs, li.t + l, li.f + l), cob = v.length ? v.filter(f => f.v).length / v.length : 0;
-            // entrada = primeira voz depois de um silêncio; quem emendou a frase anterior não tem entrada medível
-            const j = fatia(fs, li.t + l - 0.6, li.f + l), i = j.findIndex(f => f.v), emenda = i >= 0 && j[i].t < li.t + l - 0.5;
-            const a = i < 0 ? null : emenda ? 0 : j[i].t - li.t - l;
-            return { t: li.t, peso: li.f - li.t, cob, a, emenda, ent: a == null ? null : emenda ? 0.4 : Math.abs(a), txt: li.txt };
-          });
-          const nota = ponderada(x, y => y.cob) + ponderada(x, y => y.ent == null ? 0 : rampa(y.ent, 0.15, 0.9)) - Math.abs(l) * 0.04;
-          if (nota > top) { top = nota; lag = l; mel = x; }
-        }
+        const { l: lag, k, mel, t0 } = encaixar(fs, linhas);
         p.presenca = ponderada(mel, x => limita(x.cob / 0.62));
-        p.ritmo = ponderada(mel, x => x.ent == null ? 0 : rampa(x.ent, 0.18, 0.9));
+        // frase emendada na anterior não mostra a entrada: vale quase tudo; mas se a música tinha pausa ali, a pessoa passou por cima dela
+        p.ritmo = ponderada(mel, x => x.ent == null ? 0 : x.emenda ? (x.pausa ? 0.5 : 0.75) : rampa(x.ent, 0.3, 0.9));
         fator = limita(p.presenca / 0.5);
         dados.linhas = mel.map(x => ({ txt: x.txt, v: limita(x.cob / 0.62) }));
-        dados.ritmo = resumoRitmo(mel.filter(x => x.a != null && !x.emenda), 0.3);
+        dados.ritmo = resumoRitmo(mel.filter(x => x.a != null && !x.emenda), 0.35);
         dados.letraAtrasoMs = Math.round(lag * 1000);
+        // instante real = t + l + k * (t - t0): o app usa isto para a letra acompanhar a música
+        dados.letra = { l: +lag.toFixed(2), k: +k.toFixed(3), t0 };
       } else {
         /* Só a voz: procura um pulso regular nos ataques das notas */
         const at = segs.map(s => s.t), n = at.length; let pulso = 0;
@@ -328,10 +345,11 @@
     dados.desconto = +(cheia - nota).toFixed(1); // pontos perdidos por música tocando mais que a voz
     dados.teto = teto;
     const partes = {}, pontos = {};
+    dados.rigor = +(teto * bruto - cheia).toFixed(1); // o que a curva exigente e a afinação baixa tiraram do conjunto
     for (const k in W) {
       partes[k] = Math.round(p[k] * 100);
-      // quantos pontos cada quesito rendeu, de quantos podia: a soma dos ganhos é a nota, a dos máximos é o teto
-      pontos[k] = { ganhou: +(bruto ? cheia * W[k] * p[k] / bruto : 0).toFixed(1), max: +(teto * W[k]).toFixed(1) };
+      // soma dos quesitos - rigor - desconto por música = nota
+      pontos[k] = { ganhou: +(teto * W[k] * p[k]).toFixed(1), max: +(teto * W[k]).toFixed(1) };
     }
     return { nota: Math.round(nota * 10) / 10, partes, pontos, dados };
   }

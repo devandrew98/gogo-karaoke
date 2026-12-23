@@ -80,7 +80,7 @@ async function conectarIA() {
 // O que a IA recebe: só medidas. Nenhum nome de cantor, nenhum áudio.
 function resumoIA(r) {
   const d = r.dados, ls = [...(d.linhas || [])].sort((a, b) => a.v - b.v);
-  return JSON.stringify({ musica: atual.rotulo || atual.mus.nome, nota: r.nota, nota_maxima_possivel: d.teto, som_que_era_musica_e_nao_voz_pct: d.musica, pontos_perdidos_por_musica_no_fundo: d.desconto, ritmo_e_so_estimativa: !!d.ritmoEstimado, entradas: d.ritmo && { na_hora: d.ritmo.naHora, adiantadas: d.ritmo.cedo, atrasadas: d.ritmo.tarde, total: d.ritmo.total, atraso_medio_s: d.ritmo.media, foi_atrasando_s: d.ritmo.deriva }, partes_0a100: r.partes, desvio_cents: d.desvioCents, atraso_ms: d.atrasoMs, notas_certas: d.acertos, notas_total: d.total, notas_com_vibrato: d.vibratos, variacao_volume_db: d.dinamicaDb, extensao_semitons: d.extensao,
+  return JSON.stringify({ musica: atual.rotulo || atual.mus.nome, nota: r.nota, nota_maxima_possivel: 100, som_que_era_musica_e_nao_voz_pct: d.musica, pontos_perdidos_por_musica_no_fundo: d.desconto, ritmo_e_so_estimativa: !!d.ritmoEstimado, entradas: d.ritmo && { na_hora: d.ritmo.naHora, adiantadas: d.ritmo.cedo, atrasadas: d.ritmo.tarde, total: d.ritmo.total, atraso_medio_s: d.ritmo.media, foi_atrasando_s: d.ritmo.deriva }, partes_0a100: r.partes, desvio_cents: d.desvioCents, atraso_ms: d.atrasoMs, notas_certas: d.acertos, notas_total: d.total, notas_com_vibrato: d.vibratos, variacao_volume_db: d.dinamicaDb, extensao_semitons: d.extensao,
     trecho_mais_fraco: d.linhas ? ls[0]?.txt.slice(0, 60) : undefined, trecho_mais_forte: d.linhas ? ls[ls.length - 1]?.txt.slice(0, 60) : undefined });
 }
 async function parecerIA(r) {
@@ -132,7 +132,7 @@ function falaRitmo(d) {
 }
 const num2 = n => n.toLocaleString(['pt-BR', 'en-US', 'es-ES'][lg], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const blocoRitmo = d => { const f = falaRitmo(d); if (!f) return ''; const k = f.r;
-  return `<div class="campo"><h3>${L('Seu ritmo', 'Your timing', 'Tu ritmo')}</h3><p>${f.txt}</p>${k ? `<div class="linhaR" role="img" aria-label="${L('Cada ponto é uma entrada: em cima adiantada, no meio na hora, embaixo atrasada', 'Each dot is one entry: top is early, middle on time, bottom late', 'Cada punto es una entrada: arriba antes, en medio a tiempo, abajo tarde')}">${k.pontos.map(a => `<i class="${Math.abs(a) <= k.tol ? 'ok' : ''}" style="top:${50 + Math.max(-1, Math.min(1, a / (k.tol * 3))) * 42}%"></i>`).join('')}</div><div class="lado entre"><small>${L('Em cima: cedo. Na faixa: na hora. Embaixo: tarde.', 'Top: early. On the band: on time. Bottom: late.', 'Arriba: antes. En la franja: a tiempo. Abajo: tarde.')}</small></div>` : ''}${f.dica ? `<p><b>${f.dica}</b></p>` : ''}${k && k.naHora < k.total * .8 ? `<div><button class="bt b3 mini" data-a="treino">${L('Treinar ritmo (30 s)', 'Rhythm trainer (30 s)', 'Entrenar ritmo (30 s)')}</button></div>` : ''}</div>`; };
+  return `<div class="campo"><h3>${L('Seu ritmo', 'Your timing', 'Tu ritmo')}</h3><p>${f.txt}</p>${d.letraAjustada ? `<p>${L('A letra estava fora do tempo deste vídeo. Isso não tirou pontos, e na próxima vez ela já começa ajustada.', 'The lyrics were out of time with this video. That cost you no points, and next time they start adjusted.', 'La letra estaba fuera de tiempo con este video. Eso no te quitó puntos, y la próxima vez ya empieza ajustada.')}</p>` : ''}${k ? `<div class="linhaR" role="img" aria-label="${L('Cada ponto é uma entrada: em cima adiantada, no meio na hora, embaixo atrasada', 'Each dot is one entry: top is early, middle on time, bottom late', 'Cada punto es una entrada: arriba antes, en medio a tiempo, abajo tarde')}">${k.pontos.map(a => `<i class="${Math.abs(a) <= k.tol ? 'ok' : ''}" style="top:${50 + Math.max(-1, Math.min(1, a / (k.tol * 3))) * 42}%"></i>`).join('')}</div><div class="lado entre"><small>${L('Em cima: cedo. Na faixa: na hora. Embaixo: tarde.', 'Top: early. On the band: on time. Bottom: late.', 'Arriba: antes. En la franja: a tiempo. Abajo: tarde.')}</small></div>` : ''}${f.dica ? `<p><b>${f.dica}</b></p>` : ''}${k && k.naHora < k.total * .8 ? `<div><button class="bt b3 mini" data-a="treino">${L('Treinar ritmo (30 s)', 'Rhythm trainer (30 s)', 'Entrenar ritmo (30 s)')}</button></div>` : ''}</div>`; };
 const NOMES = () => ({ afinacao: L('Afinação', 'Pitch', 'Afinación'), ritmo: L('Ritmo', 'Timing', 'Ritmo'), firmeza: L('Firmeza', 'Steadiness', 'Firmeza'), presenca: L('Presença', 'Presence', 'Presencia'), expressao: L('Expressão', 'Expression', 'Expresión') });
 
 /* ---------- Peças de tela ---------- */
@@ -168,7 +168,7 @@ function inicio() {
     ${[['afinacao', 46, L('acertar a nota certa', 'hitting the right note', 'acertar la nota')], ['ritmo', 20, L('entrar na hora', 'coming in on time', 'entrar a tiempo')], ['presenca', 15, L('cantar tudo, até o fim da frase', 'singing it all, to the end of each phrase', 'cantarlo todo, hasta el final')], ['firmeza', 11, L('segurar a nota sem tremer', 'holding notes steady', 'sostener la nota sin temblar')], ['expressao', 8, L('volume, extensão e vibrato', 'volume, range and vibrato', 'volumen, extensión y vibrato')]]
       .map(([k, v, t]) => `<div><div class="barra"><span>${NOMES()[k]}</span><i style="--v:${v * 2}%;--c:var(--luz)"></i><b>${v}%</b></div><small>${t}</small></div>`).join('')}
     <p>${L('Só conta voz de pessoa perto do microfone. Se quem canta é a música, a nota é zero.', 'Only a person singing close to the microphone counts. If the song does the singing, the score is zero.', 'Solo cuenta la voz de una persona cerca del micrófono. Si canta la canción, la nota es cero.')}</p><div><button class="bt b3 mini" data-a="treino">${L('Treinar ritmo', 'Rhythm trainer', 'Entrenar ritmo')}</button></div>
-    <p><small>${L('Pesos das músicas do app. Em outras músicas, sem a melodia de referência, a nota é menos precisa e o teto é menor (92 a 96).', 'Weights for in-app songs. For other songs, without a reference melody, scoring is less precise and the ceiling is lower (92 to 96).', 'Pesos de las canciones de la app. En otras, sin melodía de referencia, la nota es menos precisa y el techo es menor (92 a 96).')}</small></p></div></section>
+    <p><small>${L('Pesos das músicas do app. Em outras músicas, sem a melodia de referência, a nota é menos precisa.', 'Weights for in-app songs. For other songs, without a reference melody, scoring is less precise.', 'Pesos de las canciones de la app. En otras, sin melodía de referencia, la nota es menos precisa.')}</small></p></div></section>
   <footer class="faixa"><div class="miolo"><small>${L('Sua voz é analisada no próprio aparelho e não é enviada para lugar nenhum.', 'Your voice is analysed on your own device and never sent anywhere.', 'Tu voz se analiza en tu propio dispositivo y no se envía a ningún lugar.')} ${NO_CLAUDE ? L('Com a IA conectada, só os números da apresentação vão para o Claude.', 'With AI connected, only the performance numbers go to Claude.', 'Con la IA conectada, solo los números van a Claude.') : L('Para instalar: menu do navegador → "Instalar app" ou "Adicionar à tela inicial".', 'To install: browser menu → "Install app" or "Add to Home Screen".', 'Para instalar: menú del navegador → "Instalar app" o "Añadir a pantalla de inicio".')}</small>${window._instalar ? `<div><button class="bt mini" data-a="instalar">${L('Instalar o Gogó', 'Install Gogó', 'Instalar Gogó')}</button></div>` : ''}</div></footer>`);
 }
 function escolha(modo) {
@@ -214,8 +214,8 @@ function pegarLetra(x) {
   if (!x.syncedLyrics) return editor({ ...m, lrc: x.plainLyrics });
   salvarMusica({ ...m, lrc: x.syncedLyrics, palavras: x.hasWordSync ? x.lyricsfile : undefined });
 }
-// Linhas prontas para o palco: por palavra quando existe, senão por linha
-const linhasDe = m => { const p = m.palavras ? Repertorio.lerPalavras(m.palavras) : []; return p.length > 2 ? p : Repertorio.lerLrc(m.lrc, m.dur); };
+// Linhas prontas para o palco, com as palavras dentro quando existem
+const linhasDe = m => { const l = Repertorio.lerLrc(m.lrc, m.dur); return m.palavras ? Repertorio.casar(Repertorio.lerPalavras(m.palavras), l) : l; };
 
 /* ---------- Editor: para músicas que ninguém publicou ainda ---------- */
 let volta = '', ed = null;
@@ -240,7 +240,7 @@ function lerEditor() {
   return true;
 }
 function salvarLetra() {
-  if (tela === 'editor' && !lerEditor()) return; const { arq, marcas, linhas, pinta, ...m } = ed; m.palavras = undefined; // letra nova invalida os tempos antigos
+  if (tela === 'editor' && !lerEditor()) return; const { arq, marcas, linhas, pinta, ...m } = ed; m.palavras = m.sinc = undefined; m.mao = true; // letra nova invalida os tempos antigos
   const n = salvarMusica({ ...m, arquivo: !!arq || m.arquivo }); if (arq) Repertorio.audios.poe(n.id, arq);
 }
 // Karaokê ao contrário: a música toca e a pessoa toca na tela no começo de cada frase
@@ -345,7 +345,7 @@ async function cantar() {
   const fonte = m.linhas ? 'app' : $('fonte')?.value || 'fora', arqNovo = $('arq')?.files[0], linkYt = $('yt')?.value;
   at.rotulo = $('qual')?.value.trim() || m.nome;
   const b = $('vai'), txt = b.textContent; b.disabled = true; b.textContent = L('Preparando…', 'Getting ready…', 'Preparando…');
-  const s = { m, fonte, quem: at.quem, quadros: [], corte: -48, linhas: null, notas: null, croma: null, vivo: at.quem.map(() => 0), gravando: false, ultVoz: 0,
+  const s = { m, fonte, quem: at.quem, quadros: [], corte: -48, linhas: null, notas: null, croma: null, vivo: at.quem.map(() => 0), gravando: false, ultVoz: 0, aj: { a: 0, k: 0 }, ancoras: [], mapa: null,
     nivel: at.quem.length === 1 && nivelVoz != null && nivelDe === (at.camp ? at.quem[0] : nome) ? nivelVoz : undefined }; // só vale para quem fez o teste
   try {
     Som.contexto(); // precisa acontecer dentro do toque
@@ -355,7 +355,7 @@ async function cantar() {
     if (arqNovo) { m.arquivo = true; guarda.poe('minhas', minhas); Repertorio.audios.poe(m.id, arqNovo); } // da próxima vez não precisa escolher de novo
     await Som.abrirMic(pref.fone);
     if (fonte === 'app') { s.dados = Musicas.montar(m, pref.tom); s.notas = s.dados.notas; s.linhas = s.dados.linhas; s.dur = s.dados.dur; s.notas.forEach(n => { n.q = s.linhas.find(l => n.t >= l.t - .001 && n.t < l.f)?.q; }); }
-    else if (m.lrc) { s.linhas = linhasDe(m); if (!s.linhas.length) { s.parada = m.lrc; s.linhas = null; } else s.dur = Math.max(m.dur || 0, s.linhas[s.linhas.length - 1].f + 3); }
+    else if (m.lrc) { s.linhas = linhasDe(m); if (!s.linhas.length) { s.parada = m.lrc; s.linhas = null; } else { s.base = s.linhas; s.dur0 = s.dur = Math.max(m.dur || 0, s.linhas[s.linhas.length - 1].f + 3); } }
     if (fonte === 'arquivo') { try { s.croma = await Som.analisarArquivo(arq); } catch { throw new Error('arquivo'); } await Som.prepararArquivo(arq); }
   } catch (e) { Som.fecharMic(); Som.parar(); b.disabled = false; b.textContent = txt; return falha(e); }
   sessao = s; const d = s.quem.length > 1;
@@ -365,7 +365,14 @@ async function cantar() {
     <div class="letra" id="letra">${s.parada ? `<div style="max-height:34vh;overflow:auto;white-space:pre-line">${esc(s.parada)}</div>` : ''}</div>
     <div class="lado" style="justify-content:center">${s.linhas && !s.notas ? `<button class="bt b2 mini" data-a="sincro">${L('A 1ª frase começou agora', 'First phrase starts now', 'La 1ª frase empezó ahora')}</button><button class="bt b3 mini" data-a="lrc" data-d="-0.5">${L('Letra antes', 'Lyrics earlier', 'Letra antes')}</button><button class="bt b3 mini" data-a="lrc" data-d="0.5">${L('Letra depois', 'Lyrics later', 'Letra después')}</button>` : ''}<button class="bt b3 mini" data-a="telao">${L('Telão', 'Big screen', 'Pantalla grande')}</button><button class="bt mini" data-a="terminar">${L('Terminei', 'Done', 'Terminé')}</button><button class="bt b3 mini" data-a="cancelar">${L('Cancelar', 'Cancel', 'Cancelar')}</button></div>
     <div class="conta" id="conta"><h2>${d ? s.quem.map(esc).join(' × ') : esc(s.quem[0])}</h2><b id="cn">3</b><p>${L('Silêncio: medindo o barulho da sala…', 'Quiet: measuring room noise…', 'Silencio: midiendo el ruido de la sala…')}</p></div></div>`);
-  if (fonte === 'yt') { try { await Som.prepararYoutube(Som.idYoutube(linkYt), 'yt1'); m.yt = linkYt; guarda.poe('minhas', minhas); } catch (e) { if (sessao !== s) return; Som.fecharMic(); Som.parar(); preparar(at); $('fonte').value = 'yt'; fonteMudou(); return falha(e); } if (sessao !== s) return Som.parar(); }
+  if (fonte === 'yt') { try { await Som.prepararYoutube(Som.idYoutube(linkYt), 'yt1'); m.yt = linkYt; guarda.poe('minhas', minhas); s.chave = Som.idYoutube(linkYt); } catch (e) { if (sessao !== s) return; Som.fecharMic(); Som.parar(); preparar(at); $('fonte').value = 'yt'; fonteMudou(); return falha(e); } if (sessao !== s) return Som.parar(); }
+
+  if (fonte === 'arquivo') s.chave = 'arquivo';
+  if (s.base && s.chave) { // letra no tempo deste vídeo
+    if (m.sinc?.[s.chave]) ajustarLetra(s, m.sinc[s.chave]); else if (NO_CLAUDE === false) await Promise.race([letraDoVideo(s, Som.duracao()), new Promise(r => setTimeout(r, 4000))]);
+    if (sessao !== s) return Som.parar();
+    if (s.outra) $('ouve').textContent = ' · ' + L('letra de outra versão: toque no botão amarelo quando a 1ª frase começar', 'lyrics from another version: tap the yellow button when the first phrase starts', 'letra de otra versión: toca el botón amarillo cuando empiece la 1ª frase');
+  }
 
   /* Contagem 3, 2, 1: mede o volume da sala (já com o acompanhamento tocando) para saber o que NÃO é voz */
   const passo = m.linhas ? Math.max(.55, m.un * (m.comp === 3 ? 1.5 : 2)) : .9, ctx = Som.contexto(), t0 = ctx.currentTime + .15 + 3 * passo;
@@ -374,7 +381,7 @@ async function cantar() {
   const amb = [], escuta = setInterval(() => amb.push(Som.ouvir().r), 40);
   for (const n of [3, 2, 1]) { if ($('cn')) $('cn').textContent = n; await new Promise(r => setTimeout(r, passo * 1000)); }
   clearInterval(escuta); if (sessao !== s) return;
-  s.corte = Math.max(-56, Math.min(-32, Motor.mediana(amb) + 7));
+  s.corte = Math.max(-56, Math.min(-38, Motor.percentil(amb, .3) + 7)); // quem conversa na contagem não pode virar "barulho da sala"
   $('conta').remove();
   if (fonte === 'fora') Som.iniciarFora();
   else if (fonte !== 'app') try { await Som.play(); } catch { }
@@ -386,7 +393,7 @@ async function cantar() {
 // De quem é a vez neste instante? 0, 1 ou 2 (juntos)
 function vezDe(s, t) {
   if (s.quem.length < 2) return 0;
-  if (s.linhas) { let q = s.linhas[0].q; for (const l of s.linhas) if (l.t - .25 <= t) q = l.q; return q; }
+  if (s.linhas) { let q = s.linhas[0].q; const tl = tLetra(s, t); for (const l of s.linhas) if (l.t - .25 <= tl) q = l.q; return q; }
   return Math.floor(Math.max(0, t) / 15) % 2;
 }
 function capturar(s) {
@@ -411,8 +418,8 @@ function avaliarCantor(s, i, ate) {
 function aoVivo(s) {
   if (sessao !== s || !s.gravando) return; const t = Som.tempo();
   s.quem.forEach((_, i) => { const r = avaliarCantor(s, i, t - .4); if (r.nota || t > 8) { s.vivo[i] = r.nota; $('v' + i).textContent = Math.round(r.nota); }
+    if (!i && s.base && s.quem.length === 1) { const e = encaixeFirme(r.dados, t, 4); if (e) s.mapa = e; } // a letra segue a música que você está seguindo
     if (!i && $('ouve')) $('ouve').textContent = r.dados.origem || r.dados.musica > 34 ? ' · ' + L('ouço mais música que voz', 'hearing more music than voice', 'oigo más música que voz') : ''; });
-  $('relogio').textContent = Math.floor(Math.max(0, t) / 60) + ':' + String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0');
 }
 /* Pista: blocos = notas da música; linha = a sua voz */
 function desenhar(s) {
@@ -442,12 +449,16 @@ function desenhar(s) {
     ant && ant.t - f.t < .1 && Math.abs(ant.m - m) < 3 ? g.lineTo(x, y) : g.moveTo(x, y); ant = { t: f.t, m };
   }
   g.stroke(); if (ult && t - voz[0].t < .15) { g.fillStyle = '#fff'; g.beginPath(); g.arc(ult[0], ult[1], 8, 0, 7); g.fill(); }
+  // relógio = posição exata da música que está tocando
+  const mmss = x => Math.floor(Math.max(0, x) / 60) + ':' + String(Math.floor(Math.max(0, x) % 60)).padStart(2, '0'), tot = s.fonte === 'app' ? s.dur : Som.duracao(), rel = mmss(t) + (tot ? ' / ' + mmss(tot) : '');
+  if (s.ultRel !== rel) $('relogio').textContent = s.ultRel = rel;
   letra(s, t); requestAnimationFrame(() => desenhar(s));
 }
 function letra(s, t) {
   const q = vezDe(s, t);
   if ($('vez') && s.ultVez !== q) { s.ultVez = q; $('vez').className = 'vez q' + q; $('vez').textContent = q === 2 ? L('Juntos!', 'Together!', '¡Juntos!') : L('Vez de ', 'Turn: ', 'Turno de ') + s.quem[q]; }
   if (!s.linhas) return;
+  t = tLetra(s, t);
   let i = s.linhas.findIndex(l => t < l.f + .15); if (i < 0) i = s.linhas.length - 1;
   const l = s.linhas[i], k = l.silabas ? l.silabas.filter(x => x.t <= t).length : t >= l.t ? 1 : 0;
   // Pausa antes da frase: três bolinhas vão sumindo até a hora de entrar
@@ -470,6 +481,11 @@ async function terminar() {
   const espera = new Promise(r => setTimeout(r, 2700));
   const res = s.quem.map((q, i) => ({ nome: q, ...avaliarCantor(s, i) }));
   const duelo = at.camp && at.camp.tipo !== 'class';
+  // O que a voz mostrou sobre o tempo da letra vale para a próxima vez neste vídeo
+  if (s.base && res.length === 1 && res[0].nota) {
+    const u = s.quadros[s.quadros.length - 1].t, e = encaixeFirme(res[0].dados, u, 6);
+    if (e) { guardarAjuste(s, { a: (1 + e.k) * s.aj.a + e.l - e.k * e.t0, k: (1 + e.k) * (1 + s.aj.k) - 1 }); res[0].dados.letraAjustada = !!s.chave; }
+  }
   await Promise.all(res.map(async r => {
     r.fala = parecerLocal(r);
     if (sample && r.nota) { const x = await parecerIA(r); if (x && x.comentario) { r.fala = x; r.ia = true; if (!duelo && x.ajuste) { r.ajuste = x.ajuste; r.nota = Math.round(Math.max(0, Math.min(100, r.nota + x.ajuste)) * 10) / 10; } } }
@@ -504,7 +520,7 @@ function resultado(res, audio) {
 }
 // Frase que explica a nota: escala, aproveitamento, ponto forte e onde perdeu
 function resumo(r) {
-  const T = r.dados.teto, P = NOMES(), t = `${L('Você tirou', 'You scored', 'Sacaste')} <b>${num(r.nota)}</b> ${L('de', 'out of', 'de')} <b>${T}</b> ${L('pontos possíveis', 'possible points', 'puntos posibles')} (${Math.round(r.nota / T * 100)}%).`;
+  const P = NOMES(), t = `${L('Você tirou', 'You scored', 'Sacaste')} <b>${num(r.nota)}</b> ${L('de', 'out of', 'de')} <b>100</b> ${L('pontos', 'points', 'puntos')}.`;
   if (!r.nota || !r.pontos) return t;
   const f = Object.entries(r.partes).filter(([k]) => k !== 'ritmo' || !r.dados.ritmoEstimado).sort((a, b) => b[1] - a[1])[0], p = maisPerdeu(r), x = r.pontos[p];
   const ev = r.antes ? ' ' + (r.nota > r.antes ? L(`Seu novo recorde nesta música: +${num(r.nota - r.antes)}.`, `Your new best on this song: +${num(r.nota - r.antes)}.`, `Tu nuevo récord en esta canción: +${num(r.nota - r.antes)}.`) : L(`Seu recorde nesta música é ${num(r.antes)}.`, `Your best on this song is ${num(r.antes)}.`, `Tu récord en esta canción es ${num(r.antes)}.`)) : '';
@@ -517,8 +533,9 @@ function extrato(r) {
   if (d.origem || !r.pontos) return `<div class="campo">${som}</div>`;
   const linha = (n, v) => `<div class="barra pts"><span style="grid-column:1/3">${n}</span><b>${v}</b></div>`;
   return `<div class="campo">${Object.entries(r.pontos).map(([k, x]) => `<div class="barra pts"><span>${P[k]}</span><i style="--v:${x.ganhou / x.max * 100}%"></i><b>${num(x.ganhou)} / ${num(x.max)}</b></div>`).join('')}
+    ${d.rigor >= .1 ? linha(`${L('Rigor do jurado', 'Judge strictness', 'Rigor del jurado')} <small>${L('desafinar ou falhar em um item derruba o conjunto', 'singing off key or failing one item drags the whole score down', 'desafinar o fallar en un punto baja todo el conjunto')}</small>`, '−' + num(d.rigor)) : ''}
     ${d.desconto >= .1 ? linha(L('Desconto: música mais alta que a voz', 'Penalty: music louder than voice', 'Descuento: música más alta que la voz'), '−' + num(d.desconto)) : ''}${r.ajuste ? linha(L('Ajuste do jurado de IA', 'AI judge adjustment', 'Ajuste del jurado de IA'), (r.ajuste > 0 ? '+' : '') + num(r.ajuste)) : ''}
-    ${som}${d.teto < 100 ? `<small>${L(`O máximo aqui é ${d.teto} porque não tenho a melodia desta música para comparar nota por nota.`, `The maximum here is ${d.teto} because I do not have this song's melody to compare note by note.`, `El máximo aquí es ${d.teto} porque no tengo la melodía de esta canción para comparar nota por nota.`)}</small>` : ''}</div>`;
+    ${som}${d.total == null ? `<small>${L('Não tenho a melodia desta música: a afinação é medida pela firmeza e pelo tom da sua própria voz.', 'I do not have this song\'s melody: pitch is judged by how steady and in key your own voice is.', 'No tengo la melodía de esta canción: la afinación se mide por la firmeza y el tono de tu propia voz.')}</small>` : ''}</div>`;
 }
 /* ---------- Treino de ritmo: 8 batidas com som, 8 em silêncio ---------- */
 function treino() {
@@ -590,8 +607,32 @@ function subir() {
   preparar({ mus: acharMusica(p.mus), quem: p.quem.map(i => F.nomes[i]), camp: p, modo: 'camp' });
 }
 
-// Anda com a letra inteira: linhas e palavras juntas
-const deslocar = (ls, d) => ls.forEach(l => [l, ...(l.silabas || [])].forEach(x => { x.t += d; x.f += d; }));
+/* ---------- Tempo da letra ----------
+   A letra publicada costuma ser de outra gravação. Ajuste = { a, k }: instante no vídeo = a + (1 + k) * instante na letra.
+   Três origens: a versão com a mesma duração do vídeo, os toques da pessoa e o que a própria voz mostrou. */
+const noVideo = (x, j) => j.a + (1 + j.k) * x;
+const ajustada = (ls, j) => ls.map(l => ({ ...l, t: noVideo(l.t, j), f: noVideo(l.f, j), ...(l.silabas ? { silabas: l.silabas.map(x => ({ ...x, t: noVideo(x.t, j), f: noVideo(x.f, j) })) } : {}) }));
+function ajustarLetra(s, j) { s.aj = j; s.linhas = ajustada(s.base, j); s.mapa = null; s.dur = s.dur0 == null ? s.dur : noVideo(s.dur0, j); s.ultLetra = ''; guardarAjuste(s, j); }
+// Guarda por vídeo (ou arquivo): da próxima vez a letra já começa certa
+function guardarAjuste(s, j) { if (!s.chave) return; s.m.sinc = { ...s.m.sinc, [s.chave]: { a: +j.a.toFixed(2), k: +j.k.toFixed(4) } }; guarda.poe('minhas', minhas); }
+// Instante da letra que deve aparecer agora (desfaz o encaixe medido pela voz)
+const tLetra = (s, t) => s.mapa ? (t - s.mapa.l + s.mapa.k * s.mapa.t0) / (1 + s.mapa.k) : t;
+// Só acredita no encaixe quando várias frases concordam e a diferença passa do tempo de reação de quem lê
+function encaixeFirme(d, t, min) {
+  const e = d.letra, x = d.ritmo; if (!e || !x || x.total < min || x.naHora / x.total < .7) return null;
+  return Math.abs(e.l + e.k * (t - e.t0)) > .45 ? e : null;
+}
+// Entre as letras publicadas, a que tem a mesma duração do vídeo é a que foi cronometrada para ele
+async function letraDoVideo(s, dur) {
+  const m = s.m; if (!m.dur || m.mao || !dur || Math.abs(m.dur - dur) <= 2) return;
+  try {
+    const v = await Repertorio.versaoPara(m, dur); if (!v || Math.abs(v.duration - dur) > 2) { if (Math.abs(m.dur - dur) > 4) s.outra = true; return; }
+    // muita gente publica a mesma letra com outra duração: se os tempos são iguais, fica a atual (que pode ter palavra por palavra)
+    const p = Repertorio.lerLrc(m.lrc), n = Repertorio.lerLrc(v.syncedLyrics); if (p.length && Math.abs(p[0].t - n[0].t) < .4 && Math.abs(p[p.length - 1].t - n[n.length - 1].t) < .6) return;
+    Object.assign(m, { lrc: v.syncedLyrics, palavras: v.hasWordSync ? v.lyricsfile : undefined, dur: v.duration }); guarda.poe('minhas', minhas);
+    s.base = linhasDe(m); s.linhas = s.base; s.dur0 = s.dur = Math.max(m.dur, s.base[s.base.length - 1].f + 3);
+  } catch { s.outra = true; }
+}
 
 /* ---------- Ações dos botões ---------- */
 const ACOES = {
@@ -610,11 +651,14 @@ const ACOES = {
   },
   apagarMusica(b) { minhas = minhas.filter(m => m.id !== b.dataset.id); Repertorio.audios.tira(b.dataset.id); guarda.poe('minhas', minhas); escolha(tela.slice(8)); },
   testarMic, cantar, terminar, cancelar,
-  lrc(b) { if (sessao?.linhas) deslocar(sessao.linhas, +b.dataset.d); if (sessao) sessao.dur += +b.dataset.d; },
-  // Um toque alinha a letra com a música que toca por fora: 1º toque = 1ª frase; depois, a frase mais próxima
+  lrc(b) { const s = sessao; if (!s?.base) return; const d = +b.dataset.d; s.ancoras.forEach(x => { x.t += d; }); ajustarLetra(s, { a: s.aj.a + d, k: s.aj.k }); },
+  /* 1º toque = a 1ª frase começou; depois, a frase mais próxima. Um toque acerta o começo;
+     com outro toque 15 s ou mais adiante, acerta também a velocidade da letra. */
   sincro(b) {
-    const s = sessao; if (!s?.linhas) return; const t = Som.tempo(), l = s.sincro ? s.linhas.reduce((a, x) => Math.abs(x.t - t) < Math.abs(a.t - t) ? x : a) : s.linhas[0], d = t - l.t;
-    deslocar(s.linhas, d); s.dur += d; s.sincro = true; b.textContent = L('Esta frase começou agora', 'This phrase starts now', 'Esta frase empezó ahora');
+    const s = sessao; if (!s?.base) return; const t = Som.tempo() - .18, tl = tLetra(s, t); // 0,18 s = reação de quem toca
+    const i = s.ancoras.length ? s.linhas.reduce((a, x, n) => Math.abs(x.t - tl) < Math.abs(s.linhas[a].t - tl) ? n : a, 0) : 0, x = s.base[i].t;
+    s.ancoras = [...s.ancoras.filter(p => p.x !== x), { x, t }]; const p = s.ancoras[0], k = x - p.x > 15 ? Math.max(-.08, Math.min(.08, (t - p.t) / (x - p.x) - 1)) : s.aj.k;
+    ajustarLetra(s, { a: t - (1 + k) * x, k }); b.textContent = L('Esta frase começou agora', 'This phrase starts now', 'Esta frase empezó ahora');
   },
   treino, limparPlacar() { dialogo(`<h2>${L('Apagar o placar?', 'Clear the leaderboard?', '¿Borrar el marcador?')}</h2><div class="lado"><button class="bt" data-a="limparSim">${L('Apagar', 'Clear', 'Borrar')}</button><button class="bt b3" data-a="fechar">${L('Voltar', 'Back', 'Volver')}</button></div>`); },
   limparSim() { placar = []; guarda.poe('placar', placar); $('dlg').close(); inicio(); },

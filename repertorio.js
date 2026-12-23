@@ -47,6 +47,13 @@
       .filter(x => { const k = (x.trackName + '|' + x.artistName).toLowerCase(); return !vistos.has(k) && vistos.add(k); }).slice(0, 8);
   }
 
+  // A mesma música tem várias letras publicadas, uma por gravação: devolve a de duração mais próxima
+  async function versaoPara(m, dur) {
+    const limpo = t => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), nome = limpo(m.nome);
+    const a = await pega('https://lrclib.net/api/search?q=' + encodeURIComponent(m.nome + ' ' + m.autor));
+    return a.filter(x => x.syncedLyrics && limpo(x.trackName).startsWith(nome)).sort((x, y) => Math.abs(x.duration - dur) - Math.abs(y.duration - dur) || !!y.hasWordSync - !!x.hasWordSync)[0];
+  }
+
   /* ---------- Formatos de letra ---------- */
   // Arquivo da LRCLIB com tempo por palavra (um YAML simples) → linhas com "sílabas"
   function lerPalavras(y) {
@@ -78,6 +85,18 @@
     // fim estimado: antes da próxima linha e proporcional ao tamanho do texto
     return turnos(ls.map((l, i) => ({ ...l, f: Math.min(ls[i + 1]?.t ?? dur ?? 1e9, l.t + 1.2 + l.txt.length * 0.09) })).filter(l => l.txt && l.f - l.t > 0.3));
   }
+  /* Junta as duas letras publicadas. O tempo das LINHAS é o confiável; o das palavras às vezes erra 2 s de uma frase para outra.
+     Por isso cada linha começa na hora da linha, e as palavras são encaixadas dentro dela. */
+  function casar(palavras, linhas) {
+    if (!linhas.length) return palavras;
+    const so = t => t.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, ''); let i = 0;
+    return linhas.map((l, n) => {
+      let j = i; while (j < palavras.length && j < i + 6 && so(palavras[j].txt) !== so(l.txt)) j++;
+      const p = palavras[j]; if (!p || j >= i + 6 || !p.silabas) return l; i = j + 1;
+      const prox = linhas[n + 1]?.t ?? 1e9, dur = Math.max(.4, Math.min(p.f - p.t, prox - l.t)), e = dur / (p.f - p.t), leva = x => l.t + (x - p.t) * e;
+      return { ...l, f: l.t + dur, silabas: p.silabas.map(x => ({ ...x, t: leva(x.t), f: leva(x.f) })) };
+    });
+  }
   const tempoLrc = t => { t = Math.max(0, t); return `[${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toFixed(2).padStart(5, '0')}]`; };
   const paraLrc = ls => ls.map(l => tempoLrc(l.t) + ' ' + l.txt).join('\n');
   // Quebra trechos longos (transcrição) em linhas de karaokê, dividindo o tempo pelo tamanho do texto
@@ -96,5 +115,5 @@
   const caixa = async (modo, f) => { const d = await banco(); try { return await new Promise((ok, no) => { const r = f(d.transaction('audio', modo).objectStore('audio')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } finally { d.close(); } };
   const audios = { poe: (id, a) => caixa('readwrite', s => s.put(a, id)).catch(() => { }), le: id => caixa('readonly', s => s.get(id)).catch(() => null), tira: id => caixa('readwrite', s => s.delete(id)).catch(() => { }) };
 
-  raiz.Repertorio = { limparTitulo, lerLink, identificar, buscarLetras, lerPalavras, lerLrc, paraLrc, quebrar, tempoLrc, audios };
+  raiz.Repertorio = { limparTitulo, lerLink, identificar, buscarLetras, versaoPara, lerPalavras, lerLrc, casar, paraLrc, quebrar, tempoLrc, audios };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

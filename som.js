@@ -120,6 +120,7 @@
   function iniciarFora() { const t0 = performance.now(); relogio = () => (performance.now() - t0) / 1000; }
   const tocando = () => yt ? yt.getPlayerState?.() === 1 : audio ? !audio.paused : true;
   const acabou = () => yt ? yt.getPlayerState?.() === 0 : audio ? audio.ended : false;
+  const duracao = () => (yt ? yt.getDuration?.() : audio?.duration) || 0; // da música que está tocando
   const play = () => yt ? yt.playVideo() : audio?.play();
   function parar() {
     nos.forEach(n => { try { n.stop(); } catch { } }); nos = [];
@@ -129,5 +130,5 @@
   }
   // Clique do metrônomo (treino de ritmo)
   function clique(t, forte) { toca('square', forte ? 88 : 81, t, 0.06, 0.12, ctx.destination); }
-  raiz.Som = { clique, mono16k, contexto, abrirMic, fecharMic, ouvir, gravar, pararGravacao, tocarApp, analisarArquivo, prepararArquivo, prepararYoutube, idYoutube, iniciarFora, tocando, acabou, play, parar, tempo: () => relogio(), ATRASO_JANELA };
+  raiz.Som = { clique, mono16k, contexto, abrirMic, fecharMic, ouvir, gravar, pararGravacao, tocarApp, analisarArquivo, prepararArquivo, prepararYoutube, idYoutube, iniciarFora, tocando, acabou, duracao, play, parar, tempo: () => relogio(), ATRASO_JANELA };
 })(window);

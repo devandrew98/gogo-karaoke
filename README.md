@@ -15,9 +15,9 @@ Abra http://localhost:5195. O microfone só funciona em `localhost` ou em site c
 | Fonte | Letra | Como a afinação é medida | Nota máxima |
 |---|---|---|---|
 | Músicas do Gogó | sílaba por sílaba | contra a melodia exata | 100 |
-| Arquivo de áudio da pessoa | LRCLIB ou colada | contra as notas que tocam no arquivo | 96 |
-| YouTube / tocando por fora | LRCLIB ou colada | consistência e tom do próprio canto | 92 |
-| Música livre | sem letra | consistência, tom e pulso | 92 |
+| Arquivo de áudio da pessoa | LRCLIB ou colada | contra as notas que tocam no arquivo | 100 |
+| YouTube / tocando por fora | LRCLIB ou colada | consistência e tom do próprio canto | 100 |
+| Música livre | sem letra | consistência, tom e pulso | 100 |
 
 ## Como uma música entra
 
@@ -29,6 +29,17 @@ Com o site instalado no Android, "Compartilhar → Gogó" em outro app já abre 
 
 **Spotify com login:** não foi feito de propósito. A política de desenvolvedores proíbe jogos, letras de outro serviço e sincronização.
 Amazon Music e Deezer: o link não revela a música ao navegador; digite o nome.
+
+## Letra no tempo do vídeo
+
+A letra publicada costuma ser de outra gravação: pode começar antes e andar mais rápido. O Gogó acerta em quatro passos:
+
+1. escolhe, entre as letras publicadas, a que tem a mesma duração do vídeo;
+2. o botão "A 1ª frase começou agora" acerta o começo; outro toque, 15 s ou mais adiante, acerta a velocidade;
+3. enquanto a pessoa canta, a letra acompanha o andamento das entradas;
+4. o ajuste fica guardado por vídeo.
+
+Na nota, atraso ou velocidade diferente da letra (até 1,5 s e 5%) não tira pontos: só conta a variação de uma frase para outra.
 
 ## Voz ou música?
 

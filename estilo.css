@@ -74,7 +74,7 @@ canvas{flex:1;width:100%;min-height:90px;border-radius:16px;background:var(--vin
 /* telão: letra ocupa a tela, pista vira uma faixa */
 .busca{background:var(--verm);border-radius:20px;padding:clamp(16px,3vw,28px);display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.busca .mus{background:var(--vinho2)}.busca label{font-weight:700}
 .entra{height:1.3em;font-size:clamp(18px,3vw,30px);letter-spacing:.2em;color:var(--luz)}.letra .d2{display:none}
-.telao canvas{flex:0 1 16vh;min-height:70px}.telao .letra{flex:1}.telao .letra .agora{font-size:clamp(30px,8.2vw,120px)}.telao .letra .depois{font-size:clamp(20px,4vw,58px)}.telao .letra .d2{display:block;opacity:.55}.telao .video{flex:1 1 200px}
+.telao canvas{flex:0 1 16vh;min-height:70px}.telao .letra{flex:1}.telao .letra .agora{font-size:clamp(30px,8.2vw,120px)}.telao .letra .depois{font-size:clamp(20px,4vw,58px)}.telao .letra .d2{display:block;opacity:.55}.telao .video{flex:1 1 160px;min-height:120px}.telao .video~canvas{display:none}.telao .video~.letra{flex:0 0 auto;min-height:0}.telao .video~.letra .agora{font-size:clamp(24px,min(6vw,9vh),92px)}.telao .video~.letra .depois{font-size:clamp(16px,min(3vw,4.5vh),44px)}.telao .video~.letra .d2{display:none}
 .palco .bater{width:min(44vw,180px);font-size:19px}
 @media(max-height:560px){.telao .letra .agora{font-size:clamp(24px,11vh,60px)}.telao .letra .depois{font-size:clamp(16px,6vh,30px)}}
 summary{cursor:pointer;min-height:44px;display:flow-root;padding-block:10px;font-weight:600}
