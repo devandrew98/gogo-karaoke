@@ -44,6 +44,8 @@
     pedacos = []; gravador = null;
     try { gravador = new MediaRecorder(fluxo); gravador.ondataavailable = e => e.data.size && pedacos.push(e.data); gravador.start(1000); } catch { /* aparelho sem gravador: segue só com a nota */ }
   }
+  // Anúncio, pausa ou carregamento não entram na gravação
+  function pausarGravacao(sim) { if (gravador?.state === (sim ? 'recording' : 'paused')) sim ? gravador.pause() : gravador.resume(); }
   const pararGravacao = () => new Promise(ok => {
     if (!gravador || gravador.state === 'inactive') return ok(null);
     gravador.onstop = () => ok(pedacos.length ? new Blob(pedacos, { type: gravador.mimeType }) : null);
@@ -101,9 +103,13 @@
     return new Promise((ok, erro) => {
       const cria = () => {
         // O YouTube informa o tempo em degraus; o relógio local preenche entre eles
-        let base = 0, quando = 0;
+        let base = 0, quando = 0, naMusica = false;
         yt = new YT.Player(el, { videoId: id, width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 }, events: { onReady: () => ok(), onError: () => { erro(new Error('youtube')); raiz.Som.erroVideo?.(); } } });
         relogio = () => {
+          /* Durante um anúncio o estado é -1 e getCurrentTime devolve o tempo DO ANÚNCIO, não o da música.
+             Nessa hora o relógio fica parado onde a música estava, até ela tocar (estado 1). */
+          const e = yt.getPlayerState?.(); if (e === 1 || e === 0) naMusica = true; else if (e === -1) naMusica = false;
+          if (!naMusica) return base;
           const t = yt.getCurrentTime?.() || 0, ag = performance.now();
           if (t !== base) { base = t; quando = ag; }
           return base + (tocando() ? Math.min(0.5, (ag - quando) / 1000) : 0);
@@ -119,6 +125,7 @@
   /* ---------- Controle comum ---------- */
   function iniciarFora() { const t0 = performance.now(); relogio = () => (performance.now() - t0) / 1000; }
   const tocando = () => yt ? yt.getPlayerState?.() === 1 : audio ? !audio.paused : true;
+  const anuncio = () => !!yt && yt.getPlayerState?.() === -1 && yt.getCurrentTime?.() > 0;
   const acabou = () => yt ? yt.getPlayerState?.() === 0 : audio ? audio.ended : false;
   const duracao = () => (yt ? yt.getDuration?.() : audio?.duration) || 0; // da música que está tocando
   const play = () => yt ? yt.playVideo() : audio?.play();
@@ -130,5 +137,5 @@
   }
   // Clique do metrônomo (treino de ritmo)
   function clique(t, forte) { toca('square', forte ? 88 : 81, t, 0.06, 0.12, ctx.destination); }
-  raiz.Som = { clique, mono16k, contexto, abrirMic, fecharMic, ouvir, gravar, pararGravacao, tocarApp, analisarArquivo, prepararArquivo, prepararYoutube, idYoutube, iniciarFora, tocando, acabou, duracao, play, parar, tempo: () => relogio(), ATRASO_JANELA };
+  raiz.Som = { clique, mono16k, contexto, abrirMic, fecharMic, ouvir, gravar, pausarGravacao, pararGravacao, tocarApp, analisarArquivo, prepararArquivo, prepararYoutube, idYoutube, iniciarFora, tocando, anuncio, acabou, duracao, play, parar, tempo: () => relogio(), ATRASO_JANELA };
 })(window);

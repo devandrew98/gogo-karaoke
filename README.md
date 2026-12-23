@@ -39,6 +39,8 @@ A letra publicada costuma ser de outra gravação: pode começar antes e andar m
 3. enquanto a pessoa canta, a letra acompanha o andamento das entradas;
 4. o ajuste fica guardado por vídeo.
 
+Durante anúncios do YouTube o relógio, a letra e a gravação ficam parados: o player informa o tempo do anúncio, não o da música.
+
 Na nota, atraso ou velocidade diferente da letra (até 1,5 s e 5%) não tira pontos: só conta a variação de uma frase para outra.
 
 ## Voz ou música?
@@ -63,6 +65,7 @@ O botão "Testar minha voz" ensina o volume do cantor e deixa o filtro de distâ
     node teste/testar.mjs        # cantores simulados: do profissional ao desafinado
     node teste/audio.mjs         # voz, banda e gravação sintéticas: música não pode pontuar
     node teste/repertorio.mjs    # links, títulos e letras (--rede consulta os serviços)
+    node teste/anuncio.mjs       # relógio do YouTube antes, durante e depois de um anúncio
     node teste/campeonato.mjs    # 6000 campeonatos simulados
 
 Em localhost, `?simular=0` coloca um cantor robô no microfone (`?simular=2` = desafinado, `?simular=musica` = música tocando).

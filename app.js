@@ -259,7 +259,7 @@ async function marcar() {
     if (ed.marcas.length < ls.length && Som.tempo() > 0) { ed.marcas.push(Math.max(0, Som.tempo() - .18)); pinta(); } // 0,18 s = tempo de reação de quem marca
   };
   $('bater').onpointerdown = bate; $('bater').onkeydown = e => { if ([' ', 'Enter'].includes(e.key) && !e.repeat) { e.preventDefault(); bate(); } };
-  timerMic = setInterval(() => { const t = Som.tempo(); if ($('mTempo')) $('mTempo').textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + ` · ${ed.marcas.length}/${ls.length}`; }, 250);
+  timerMic = setInterval(() => { const t = Som.tempo(); if ($('mTempo')) $('mTempo').textContent = Som.anuncio() ? L('Anúncio do YouTube: espere a música', 'YouTube ad: wait for the song', 'Anuncio de YouTube: espera la canción') : Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + ` · ${ed.marcas.length}/${ls.length}`; }, 250);
 }
 function fimMarcar() {
   if (ed.marcas.length < 2) return; clearInterval(timerMic); Som.parar(); $('topo').classList.remove('some');
@@ -399,7 +399,7 @@ function vezDe(s, t) {
 function capturar(s) {
   if (sessao !== s || !s.gravando) return;
   if (Som.acabou()) { s.acabou = true; return terminar(); }
-  if (!Som.tocando()) return; // vídeo pausado ou em propaganda não conta
+  const toca = Som.tocando(); Som.pausarGravacao(!toca); if (!toca) return; // vídeo pausado ou em anúncio não conta
   const t = Som.tempo() - Som.ATRASO_JANELA, u = s.quadros[s.quadros.length - 1];
   if (u && t <= u.t) { if (t < u.t - 1) s.quadros = s.quadros.filter(f => f.t < t); return; } // voltou a música: descarta o que será recantado
   const f = Som.ouvir(); f.t = t; f.q = vezDe(s, t); s.quadros.push(f);
@@ -450,7 +450,7 @@ function desenhar(s) {
   }
   g.stroke(); if (ult && t - voz[0].t < .15) { g.fillStyle = '#fff'; g.beginPath(); g.arc(ult[0], ult[1], 8, 0, 7); g.fill(); }
   // relógio = posição exata da música que está tocando
-  const mmss = x => Math.floor(Math.max(0, x) / 60) + ':' + String(Math.floor(Math.max(0, x) % 60)).padStart(2, '0'), tot = s.fonte === 'app' ? s.dur : Som.duracao(), rel = mmss(t) + (tot ? ' / ' + mmss(tot) : '');
+  const mmss = x => Math.floor(Math.max(0, x) / 60) + ':' + String(Math.floor(Math.max(0, x) % 60)).padStart(2, '0'), tot = s.fonte === 'app' ? s.dur : Som.duracao(), rel = Som.anuncio() ? L('Anúncio do YouTube', 'YouTube ad', 'Anuncio de YouTube') : mmss(t) + (tot ? ' / ' + mmss(tot) : '');
   if (s.ultRel !== rel) $('relogio').textContent = s.ultRel = rel;
   letra(s, t); requestAnimationFrame(() => desenhar(s));
 }
@@ -462,10 +462,11 @@ function letra(s, t) {
   let i = s.linhas.findIndex(l => t < l.f + .15); if (i < 0) i = s.linhas.length - 1;
   const l = s.linhas[i], k = l.silabas ? l.silabas.filter(x => x.t <= t).length : t >= l.t ? 1 : 0;
   // Pausa antes da frase: três bolinhas vão sumindo até a hora de entrar
-  const falta = l.t - t, antes = s.linhas[i - 1]?.f ?? 0, bolas = falta > 0 && l.t - antes > 2.5 && falta < 60 ? '●'.repeat(Math.min(3, Math.ceil(falta))) + (falta > 4 ? ' ' + Math.ceil(falta) + ' s' : '') : '';
-  if ($('entra') && $('entra').textContent !== bolas) $('entra').textContent = bolas;
+  const falta = l.t - t, antes = s.linhas[i - 1]?.f ?? 0, bolas = Som.anuncio() ? L('Espere o anúncio acabar', 'Wait for the ad to end', 'Espera a que acabe el anuncio') : falta > 0 && l.t - antes > 2.5 && falta < 60 ? '●'.repeat(Math.min(3, Math.ceil(falta))) + (falta > 4 ? ' ' + Math.ceil(falta) + ' s' : '') : '';
+  const avisaEntrada = () => { if ($('entra') && $('entra').textContent !== bolas) $('entra').textContent = bolas; }; avisaEntrada();
   if (s.ultLetra === i + '/' + k) return; s.ultLetra = i + '/' + k; // só redesenha quando muda de sílaba
   $('letra').innerHTML = `<div class="entra" id="entra"></div><div class="agora">${l.silabas ? l.silabas.map((x, j) => `<i class="${j < k ? 'foi' : ''}">${esc(x.s)}${x.junta ? '' : ' '}</i>`).join('') : `<i class="${k ? 'foi' : ''}">${esc(l.txt)}</i>`}</div><div class="depois">${esc(s.linhas[i + 1]?.txt || ' ')}</div><div class="depois d2">${esc(s.linhas[i + 2]?.txt || ' ')}</div>`;
+  avisaEntrada();
 }
 function fecharPalco() { const s = sessao; if (!s) return; s.gravando = false; clearInterval(s.captura); clearInterval(s.placar); s.tela?.release?.(); }
 function cancelar() { fecharPalco(); sessao = null; Som.parar(); Som.fecharMic(); preparar(atual); }
@@ -655,7 +656,7 @@ const ACOES = {
   /* 1º toque = a 1ª frase começou; depois, a frase mais próxima. Um toque acerta o começo;
      com outro toque 15 s ou mais adiante, acerta também a velocidade da letra. */
   sincro(b) {
-    const s = sessao; if (!s?.base) return; const t = Som.tempo() - .18, tl = tLetra(s, t); // 0,18 s = reação de quem toca
+    const s = sessao; if (!s?.base || Som.anuncio()) return; const t = Som.tempo() - .18, tl = tLetra(s, t); // 0,18 s = reação de quem toca
     const i = s.ancoras.length ? s.linhas.reduce((a, x, n) => Math.abs(x.t - tl) < Math.abs(s.linhas[a].t - tl) ? n : a, 0) : 0, x = s.base[i].t;
     s.ancoras = [...s.ancoras.filter(p => p.x !== x), { x, t }]; const p = s.ancoras[0], k = x - p.x > 15 ? Math.max(-.08, Math.min(.08, (t - p.t) / (x - p.x) - 1)) : s.aj.k;
     ajustarLetra(s, { a: t - (1 + k) * x, k }); b.textContent = L('Esta frase começou agora', 'This phrase starts now', 'Esta frase empezó ahora');
