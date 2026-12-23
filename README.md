@@ -1,0 +1,64 @@
+# Gogó karaokê
+
+Karaokê que ouve o microfone e dá nota de 0 a 100 em tempo real. Solo, dueto e campeonato
+(fase classificatória + mata-mata). Português, inglês e espanhol. Sem servidor, sem cadastro.
+
+## Rodar no computador
+
+    python -m http.server 5195
+
+Abra http://localhost:5195. O microfone só funciona em `localhost` ou em site com `https`
+(abrir o `index.html` com dois cliques não basta).
+
+## De onde vem a música
+
+| Fonte | Letra | Como a afinação é medida | Nota máxima |
+|---|---|---|---|
+| Músicas do Gogó | sílaba por sílaba | contra a melodia exata | 100 |
+| Arquivo de áudio da pessoa | LRCLIB ou colada | contra as notas que tocam no arquivo | 96 |
+| YouTube / tocando por fora | LRCLIB ou colada | consistência e tom do próprio canto | 92 |
+| Música livre | sem letra | consistência, tom e pulso | 92 |
+
+## Como uma música entra
+
+1. **Nome ou link** (Spotify, YouTube, Apple Music): o Gogó descobre qual é e busca a letra na LRCLIB, muitas com tempo por palavra.
+2. **Sem letra publicada** (lançamentos): cole a letra e toque na tela no começo de cada frase enquanto a música toca.
+3. **Sem letra nenhuma**: com o arquivo de áudio, o aparelho escreve a letra sozinho (modelo aberto Whisper, ~80 MB na primeira vez). Experimental.
+
+Com o site instalado no Android, "Compartilhar → Gogó" em outro app já abre a busca. Também funciona o endereço `?musica=nome ou link`.
+
+**Spotify com login:** não foi feito de propósito. A política de desenvolvedores proíbe jogos, letras de outro serviço e sincronização.
+Amazon Music e Deezer: o link não revela a música ao navegador; digite o nome.
+
+## Voz ou música?
+
+O motor mede que parte da energia do som é uma voz só, próxima do microfone, e o quanto o som cai entre as frases.
+Música tocando, instrumento ou gente longe não pontuam. Música alta junto com a voz gera desconto no extrato.
+O botão "Testar minha voz" ensina o volume do cantor e deixa o filtro de distância mais rigoroso.
+
+## Arquivos
+
+- `motor.js` – detector de nota (YIN) e cálculo da nota
+- `musicas.js` – repertório próprio (melodias em domínio público)
+- `campeonato.js` – regras do modo em grupo
+- `repertorio.js` – links, busca de letras, formatos e áudios guardados
+- `transcrever.js` – letra a partir do áudio
+- `som.js` – microfone, gravação, acompanhamento, YouTube
+- `app.js` / `estilo.css` – telas
+- `sw.js` / `manifest.webmanifest` – instalação e uso sem internet
+
+## Testes
+
+    node teste/testar.mjs        # cantores simulados: do profissional ao desafinado
+    node teste/audio.mjs         # voz, banda e gravação sintéticas: música não pode pontuar
+    node teste/repertorio.mjs    # links, títulos e letras (--rede consulta os serviços)
+    node teste/campeonato.mjs    # 6000 campeonatos simulados
+
+Em localhost, `?simular=0` coloca um cantor robô no microfone (`?simular=2` = desafinado, `?simular=musica` = música tocando).
+
+## Limites conhecidos
+
+- Com um só microfone, o dueto separa as vozes por turnos; no trecho "juntos" os dois recebem os mesmos pontos.
+- Sem fone, a caixa de som pode vazar para o microfone. Vídeos com a voz do cantor original atrapalham a nota.
+- Uma gravação só de voz (a cappella), perto do microfone, ainda pode passar por pessoa.
+- As letras da LRCLIB são colaborativas; os direitos são dos autores.
