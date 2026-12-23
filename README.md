@@ -65,6 +65,7 @@ O botão "Testar minha voz" ensina o volume do cantor e deixa o filtro de distâ
     node teste/testar.mjs        # cantores simulados: do profissional ao desafinado
     node teste/audio.mjs         # voz, banda e gravação sintéticas: música não pode pontuar
     node teste/repertorio.mjs    # links, títulos e letras (--rede consulta os serviços)
+    node teste/versao.mjs        # número da versão igual em todos os arquivos
     node teste/anuncio.mjs       # relógio do YouTube antes, durante e depois de um anúncio
     node teste/campeonato.mjs    # 6000 campeonatos simulados
 
