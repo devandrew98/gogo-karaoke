@@ -1,4 +1,5 @@
 /* GOGÓ — cara de cartaz de boteco: vermelho de cortina, vinho e amarelo de refletor */
+[hidden]{display:none!important}
 :root{color-scheme:dark;accent-color:#ffd43a;--verm:#e2331f;--verm2:#c4240f;--vinho:#38060c;--vinho2:#520c14;--vinho3:#6d1620;--luz:#ffd43a;--papel:#fff3e2;--fraco:#eab9a8;--titulo:"Bowlby One","Arial Black",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -14,9 +15,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bt.mini{min-height:44px;padding:6px 14px;border-radius:11px;font-size:15px}
 .bt:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--luz);outline-offset:3px}
-input:not([type=checkbox],[type=range]),select,textarea{width:100%;min-height:48px;padding:10px 14px;border:2px solid #ffffff30;border-radius:12px;background:#24040899;font-size:16px}
+input:not([type=checkbox],[type=radio],[type=range]),select,textarea{width:100%;min-height:48px;padding:10px 14px;border:2px solid #ffffff30;border-radius:12px;background:#24040899;font-size:16px}
 option{background:var(--vinho)}textarea{min-height:130px;resize:vertical}
-input[type=checkbox]{width:24px;height:24px;accent-color:var(--luz);flex:none;margin:0}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(--luz);flex:none;margin:0}
 label.op{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
 label.op span{display:block}label.op small{display:block;line-height:1.35}
 .campo{display:grid;gap:6px}
@@ -68,6 +69,19 @@ canvas{flex:1;width:100%;min-height:90px;border-radius:16px;background:var(--vin
 .dicaT{margin:0;text-align:center;background:var(--papel);color:var(--vinho);border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;align-self:center;max-width:900px}.dicaT[hidden]{display:none}
 /* com vídeo, ele fica com o espaço; o desenho da voz vira uma faixa */
 .video~canvas{flex:0 1 96px;min-height:64px}.video~.letra{min-height:0}
+/* vídeo de um lado, letra inteira do outro; a pessoa escolhe onde ela fica */
+.meio{flex:1;min-height:0;display:flex;gap:14px}.meio.esquerda{flex-direction:row-reverse}.meio.baixo{flex-direction:column}
+.visual{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.toda{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;container-type:size;--fr:clamp(19px,min(6.2cqw,8.5cqh),60px)}.toda[hidden]{display:none}
+.rolo{flex:1;min-height:0;overflow-y:auto;position:relative;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--verm) transparent;padding-bottom:30cqh}
+.fr{display:block;width:100%;margin:0;padding:.24em .3em;border:0;border-radius:10px;background:none;text-align:inherit;font:var(--fr)/1.16 var(--titulo);color:var(--fraco);opacity:.75;text-wrap:balance;overflow-wrap:anywhere;cursor:pointer;transition:opacity .25s}
+p.fr{cursor:default}button.fr:hover{background:var(--vinho2);opacity:1}.fr i{font-style:normal}.fr.passou{opacity:.4}
+.fr.agora{color:#fff;opacity:1}.fr.agora .foi{color:var(--luz)}.fr.q1.agora .foi{color:#8fe3ff}
+.toda .entra{flex:none;letter-spacing:.06em;font-weight:600;padding:0 .3em}.rolo.parada{white-space:pre-line;font-size:clamp(17px,4cqw,30px);line-height:1.45}
+.meio.baixo .toda,.meio.centro .toda{text-align:center}.meio.baixo .visual{flex-grow:1.35}.meio.baixo .toda{--fr:clamp(20px,min(4.6cqw,17cqh),64px)}.meio.baixo .video~canvas{flex-basis:56px;min-height:44px}
+.meio.centro .visual{flex:0 0 clamp(220px,24vw,460px)}.meio.centro .video{flex:0 0 auto;aspect-ratio:16/9}.meio.centro canvas{flex:0 1 120px}
+.palco .ondeLetra{width:auto;min-height:44px;padding:6px 10px;font-size:15px}
+@media(max-aspect-ratio:1/1){.palco .meio{flex-direction:column}.palco .meio .toda{text-align:center}.palco .meio .visual{flex:1 1 0;width:100%}.palco .meio .video{flex:2 1 200px;aspect-ratio:auto}.palco .ondeLetra,.palco [data-a=lrc]{display:none}} /* em pé, a letra fica sempre embaixo e tocar na frase já acerta o tempo */
 .previa{display:flex;gap:12px;align-items:center;background:var(--vinho2);border-radius:14px;padding:10px;overflow-wrap:anywhere}.previa img{border-radius:8px;width:min(160px,38%);height:auto;flex:none}.previa small{display:block}
 .vez{text-align:center;font-weight:700;border-radius:12px;padding:6px;background:var(--luz);color:var(--vinho)}.vez.q1{background:#8fe3ff}.vez.q2{background:var(--papel)}
 .letra{text-align:center;min-height:128px;display:grid;align-content:center;gap:8px}
@@ -80,10 +94,27 @@ canvas{flex:1;width:100%;min-height:90px;border-radius:16px;background:var(--vin
 /* telão: letra ocupa a tela, pista vira uma faixa */
 .busca{background:var(--verm);border-radius:20px;padding:clamp(16px,3vw,28px);display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.busca .mus{background:var(--vinho2)}.busca label{font-weight:700}
 .entra{height:1.3em;font-size:clamp(18px,3vw,30px);letter-spacing:.2em;color:var(--luz)}.letra .d2{display:none}
-.telao canvas{flex:0 1 16vh;min-height:70px}.telao .letra{flex:1}.telao .letra .agora{font-size:clamp(30px,8.2vw,120px)}.telao .letra .depois{font-size:clamp(20px,4vw,58px)}.telao .letra .d2{display:block;opacity:.55}.telao .video{flex:1 1 160px;min-height:120px}.telao .video~canvas{display:none}.telao .video~.letra{flex:0 0 auto;min-height:0}.telao .video~.letra .agora{font-size:clamp(24px,min(6vw,9vh),92px)}.telao .video~.letra .depois{font-size:clamp(16px,min(3vw,4.5vh),44px)}.telao .video~.letra .d2{display:none}
+.telao .toda{--fr:clamp(22px,min(8.4cqw,12cqh),120px)}.telao canvas{flex:0 1 16vh;min-height:70px}.telao .letra{flex:1}.telao .letra .agora{font-size:clamp(30px,8.2vw,120px)}.telao .letra .depois{font-size:clamp(20px,4vw,58px)}.telao .letra .d2{display:block;opacity:.55}.telao .video{flex:1 1 160px;min-height:120px}.telao .video~canvas{display:none}.telao .video~.letra{flex:0 0 auto;min-height:0}.telao .video~.letra .agora{font-size:clamp(24px,min(6vw,9vh),92px)}.telao .video~.letra .depois{font-size:clamp(16px,min(3vw,4.5vh),44px)}.telao .video~.letra .d2{display:none}
 .palco .bater{width:min(44vw,180px);font-size:19px}
 @media(max-height:560px){.telao .letra .agora{font-size:clamp(24px,11vh,60px)}.telao .letra .depois{font-size:clamp(16px,6vh,30px)}}
 summary{cursor:pointer;min-height:44px;display:flow-root;padding-block:10px;font-weight:600}
+/* jurados: cadeiras que viram */
+.quadro{background:var(--vinho2);border-radius:14px;padding:16px;gap:12px}
+.cadeiras{display:grid;grid-template-columns:repeat(var(--n),minmax(0,96px));justify-content:center;gap:8px;width:100%}
+.cadeiras.gr{grid-template-columns:repeat(var(--n),minmax(0,150px));gap:14px}
+.cad{border:0;background:none;padding:0;cursor:pointer;perspective:600px;touch-action:manipulation;user-select:none}.cad.parada{cursor:default}
+.giro{display:grid;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}.cad[aria-pressed=true] .giro{transform:rotateY(180deg)}
+.costas,.frente{grid-area:1/1;position:relative;display:grid;justify-items:center;gap:2px;padding:6px 4px;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--vinho3)}
+.frente{background:var(--luz);color:var(--vinho)}.giro .frente{transform:rotateY(180deg)}
+.cad svg{width:min(100%,58px);height:auto;display:block}.gr .cad svg{width:min(100%,96px)}
+.cad b{font-size:13px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr .cad b{font-size:16px}
+.cad kbd{position:absolute;top:4px;right:6px;font:600 12px/1 Figtree,sans-serif;color:var(--fraco)}@media(pointer:coarse){.cad kbd{display:none}}
+@media(max-width:640px){.cadeiras,.cadeiras.gr{grid-template-columns:repeat(var(--m),minmax(0,110px));gap:6px}
+.palco .cad svg{width:36px}.palco .cad b{font-size:12px}.palco .costas,.palco .frente{padding:3px 3px 2px;gap:0}
+.comJuri .video~canvas{display:none}.comJuri .video{min-height:150px}.palco .recado{font-size:14px;line-height:1.25}}
+@media(max-height:560px){.palco .cad svg{width:30px}.palco .costas,.palco .frente{padding:2px;gap:0}.comJuri canvas{min-height:40px}.comJuri .letra{min-height:0}}
+.recado{text-align:center;font-weight:600;font-size:15px;align-self:center;max-width:none}.recado.sim{color:var(--luz);font:20px/1.2 var(--titulo)}
+.veredito{display:grid;gap:16px;justify-items:center;text-align:center;background:var(--vinho2);border-radius:20px;padding:clamp(18px,3vw,30px)}.veredito.sim{background:var(--verm)}.veredito h1{overflow-wrap:anywhere;max-width:100%}
 /* resultado */
 .calc{min-height:100%;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}.calc svg{width:190px}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px;align-items:start}
@@ -109,4 +140,19 @@ footer{background:var(--verm2)}footer small{color:var(--papel)}
 /* mascote */
 .olho,.boca{transform-box:fill-box;transform-origin:center}.pisca .olho{animation:olho 4s infinite}@keyframes olho{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .pensa .corpo{animation:gira 1s infinite alternate ease-in-out;transform-origin:50% 100%}@keyframes gira{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* jurados no celular */
+.convite{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,32px)}.qr{width:clamp(170px,24vw,280px);background:#fff;border-radius:14px;overflow:hidden}.qr svg{display:block;width:100%;height:auto}
+@media(max-width:640px){.convite{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.convite .nomes{justify-content:center}.qr{width:min(100%,260px)}}
+.convite .nomes button{background:var(--vinho)}.nomes .longe{opacity:.5}
+.dez{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:520px}.dez button{border:0;border-radius:14px;min-height:58px;font:24px/1 var(--titulo);background:var(--vinho3);cursor:pointer;touch-action:manipulation}.dez button[aria-pressed=true]{background:var(--luz);color:var(--vinho)}
+.jurado{max-width:560px;text-align:center}.jurado h1{overflow-wrap:anywhere}.jurado .campo{text-align:center}.jurado .nomes{justify-content:center}.jurado .dez{max-width:none;gap:10px}.jurado .dez button{min-height:72px;font-size:28px}.jurado .bt{width:100%}
+.recibo{font-weight:600;min-height:3em}.recibo.sim{color:var(--luz)}.link{border:0;background:none;padding:12px 6px;text-decoration:underline;cursor:pointer;color:inherit;font:inherit}
+.lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:end}.lados .nota{font-size:clamp(56px,11vw,104px)}.lados .menor{font-size:clamp(34px,6vw,58px);color:var(--papel)}
+.votos10{display:flex;flex-wrap:wrap;gap:6px}.votos10>*{min-width:42px;text-align:center;padding:6px 8px;border-radius:10px;background:var(--vinho2);font:18px/1.3 var(--titulo)}.votos10 s{opacity:.5}
+/* nível da nota e canto a capela */
+fieldset.niveis{border:0;margin:0;padding:0;display:grid;gap:8px}.niveis legend{font-weight:700;padding:0;margin-bottom:8px}fieldset.niveis>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:460px}
+.niveis label{position:relative;cursor:pointer}.niveis input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.niveis label span{display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--vinho2);font-weight:700}
+.niveis input:checked+span{background:var(--luz);color:var(--vinho)}.niveis input:focus-visible+span{outline:3px solid var(--papel);outline-offset:2px}
+.mus.destaque{background:var(--luz);color:var(--vinho);height:auto;padding:18px}.mus.destaque:hover{background:#ffe07a}.mus.destaque b{font:20px/1.2 var(--titulo)}.mus.destaque small{color:inherit}

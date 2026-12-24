@@ -95,4 +95,23 @@ ok(avaliar(mudo, { notas: r0.notas }).nota === 0, 'silêncio = 0');
 const oi = avaliar(cantar(r0, { ...PERFIL.profissional, oit: -12 }), { notas: r0.notas }).nota; ok(oi > 80, `uma oitava abaixo vale igual (${oi})`);
 const ft = avaliar(cantar(r0, { ...PERFIL.profissional, fixo: 2 }), { notas: r0.notas }).nota; ok(ft < 40, `cantar em outro tom é punido (${ft})`);
 const t0 = performance.now(); avaliar(cantar({ notas: Array.from({ length: 500 }, (_, i) => ({ t: i * .5, d: .45, m: 60 + i % 7 })), dur: 250 }, PERFIL.bom), { notas: Array.from({ length: 500 }, (_, i) => ({ t: i * .5, d: .45, m: 60 + i % 7 })) }); console.log('  música de 4 min avaliada em', (performance.now() - t0).toFixed(0), 'ms');
+console.log('\n5) Níveis: Fácil e Médio ajudam quem canta mal, sem premiar quem não cantou');
+{
+  const { nivelar, desnivelar } = globalThis.Motor, NV = ['dificil', 'medio', 'facil'], med = v => v.reduce((a, b) => a + b) / v.length, t5 = {};
+  for (const n of NV) { let ant = -1, sobe = true; for (let x = 0; x <= 100; x += .5) { const y = nivelar(x, n); if (y <= ant || y < x - 1e-9 || Math.abs(desnivelar(y, n) - x) > 1e-6) sobe = false; ant = y; } ok(sobe && nivelar(0, n) === 0 && nivelar(100, n) === 100, `${n}: nunca troca a ordem, 0 continua 0 e 100 continua 100`); }
+  const monotono = r => ({ ...r, notas: r.notas.map(n => ({ ...n, m: 57 })) });
+  const quem = { ...Object.fromEntries(Object.entries(PERFIL).map(([n, c]) => [n, r => cantar(r, c)])), 'só falando': r => fala(r.dur), 'uma nota só': r => cantar(monotono(r), PERFIL.bom) };
+  for (const [n, faz] of Object.entries(quem)) for (const r of refs) for (let k = 0; k < 6; k++) {
+    const q = faz(r); for (const [modo, ref] of [['melodia', { notas: r.notas, linhas: r.linhas }], ['letra', { linhas: linhasSo(r) }], ['capela', {}]]) { const a = avaliar(q, ref); for (const nv of NV) ((t5[n] ??= {})[modo + ' ' + nv] ??= []).push(nivelar(a.nota, nv, a.dados.canto)); }
+  }
+  console.table(Object.fromEntries(Object.entries(t5).map(([n, x]) => [n, Object.fromEntries(Object.entries(x).map(([k, v]) => [k, +med(v).toFixed(1)]))])));
+  for (const modo of ['melodia', 'letra', 'capela']) {
+    const g = (n, nv) => med(t5[n][modo + ' ' + nv]);
+    ok(['profissional', 'bom', 'amador', 'fraco'].every((n, i, l) => !i || NV.every(nv => g(l[i - 1], nv) > g(n, nv))), `${modo}: quem canta melhor fica na frente nos três níveis`);
+    ok(g('fraco', 'facil') >= 60 && g('amador', 'facil') >= 80, `${modo}: no Fácil, o fraco passa dos 60 (${g('fraco', 'facil').toFixed(0)}) e o amador dos 80 (${g('amador', 'facil').toFixed(0)})`);
+    ok(NV.every(nv => g('só falando', nv) < 50 && g('uma nota só', nv) < 60), `${modo}: falar ou repetir uma nota não passa nem no Fácil`);
+  }
+  { const q = cantar(refs[0], PERFIL.bom), corta = s => q.filter(f => f.t < s), n = s => avaliar(corta(s), { minimo: 8 }).nota; ok(n(4) < n(20) * .6 && n(20) > 60, `a capela: 4 s valem bem menos que 20 s (${n(4)} e ${n(20)})`); }
+  ok(avaliar(Array.from({ length: 2000 }, (_, i) => ({ t: i * .02, m: 0, c: .1, r: -70, q: 0 })), {}).nota === 0, 'silêncio continua zero em qualquer nível');
+}
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo'); process.exit(falhas ? 1 : 0);

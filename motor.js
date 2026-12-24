@@ -294,6 +294,7 @@
       const tom = limita((esc - 0.68) / 0.28);
       // Quem canta uma nota só não está cantando uma música
       const variedade = limita(new Set(nts.map(n => Math.round(n.m - desl))).size / 5);
+      dados.variedade = +variedade.toFixed(2);
       p.afinacao = (0.6 * grade + 0.4 * tom) * (0.4 + 0.6 * variedade) * (0.4 + 0.6 * partida);
 
       if (ref.croma) {
@@ -331,7 +332,7 @@
         p.ritmo = 0.25 + 0.75 * limita((pulso - 0.1) / 0.45); dados.ritmoEstimado = true;
         const ativo = segVoz / Math.max(1, ref.tempo ?? ate - fs[0].t); // tempo = só os turnos desta pessoa, em dueto
         p.presenca = limita(ativo / 0.42) * limita(segVoz / 12);
-        fator = limita(p.presenca / 0.4);
+        fator = limita(p.presenca / 0.4) * (ref.minimo ? limita(segVoz / ref.minimo) : 1); // a capela: cantar só um pedacinho não pode valer o mesmo que cantar de verdade
       }
       fator *= limita(0.25 + p.afinacao * 1.3) * (0.5 + 0.5 * variedade);
     }
@@ -352,8 +353,19 @@
       // soma dos quesitos - rigor - desconto por música = nota
       pontos[k] = { ganhou: +(teto * W[k] * p[k]).toFixed(1), max: +(teto * W[k]).toFixed(1) };
     }
+    /* canto = 0..1: isto foi canto mesmo? Falar não segura nota nem varia o volume; repetir uma nota só não é melodia.
+       Só serve para os níveis Fácil e Médio não darem de presente a nota de quem não cantou. */
+    dados.canto = +(rampaSobe(partes.firmeza + partes.expressao, 85, 120) * rampaSobe(dados.variedade ?? 1, 0.35, 0.8)).toFixed(2);
     return { nota: Math.round(nota * 10) / 10, partes, pontos, dados };
   }
+  const rampaSobe = (x, a, b) => limita((x - a) / (b - a));
 
-  raiz.Motor = { detectar, croma, avaliar, dobra, mediana, percentil };
+  /* ---- Nível da nota ----
+     As medidas são sempre as mesmas; o nível só muda a régua no fim. Difícil = a nota pura.
+     A curva nunca troca a ordem (quem canta melhor continua na frente), zero continua zero e 100 continua 100. */
+  const EXPO = { facil: 2.8, medio: 1.7, dificil: 1 };
+  const nivelar = (n, nivel, canto = 1) => 100 * (1 - Math.pow(1 - limita(n / 100), 1 + ((EXPO[nivel] || 1) - 1) * canto));
+  const desnivelar = (n, nivel) => 100 * (1 - Math.pow(1 - limita(n / 100), 1 / (EXPO[nivel] || 1))); // de volta à régua do Difícil
+
+  raiz.Motor = { nivelar, desnivelar, detectar, croma, avaliar, dobra, mediana, percentil };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -119,5 +119,9 @@
   const caixa = async (modo, f) => { const d = await banco(); try { return await new Promise((ok, no) => { const r = f(d.transaction('audio', modo).objectStore('audio')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } finally { d.close(); } };
   const audios = { poe: (id, a) => caixa('readwrite', s => s.put(a, id)).catch(() => { }), le: id => caixa('readonly', s => s.get(id)).catch(() => null), tira: id => caixa('readwrite', s => s.delete(id)).catch(() => { }) };
 
-  raiz.Repertorio = { limparTitulo, lerLink, identificar, sobreVideo, buscarLetras, versaoPara, lerPalavras, lerLrc, casar, paraLrc, quebrar, tempoLrc, audios };
+  /* Vídeos que já foram medidos: a letra publicada (mesma duração) começa a segundos depois no vídeo.
+     Forte Abraço (GR6): a voz entra aos 20,8 s e volta aos 119,7 s; a letra marcava 19,1 e 118,0. */
+  const ACERTOS = { f4E7GxpIuNc: { dur: 223, a: 1.74, k: 0 } };
+  const acerto = (video, m) => { const x = ACERTOS[video]; return x && !m.mao && Math.abs((m.dur || 0) - x.dur) < 1 ? { a: x.a, k: x.k } : null; };
+  raiz.Repertorio = { acerto, limparTitulo, lerLink, identificar, sobreVideo, buscarLetras, versaoPara, lerPalavras, lerLrc, casar, paraLrc, quebrar, tempoLrc, audios };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
