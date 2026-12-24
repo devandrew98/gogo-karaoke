@@ -45,6 +45,8 @@ header select{width:auto;min-height:44px;padding:4px 8px;background:#0003;border
 .x{border:0;background:none;width:44px;min-height:44px;flex:none;cursor:pointer;font-size:22px;color:var(--fraco)}
 .fontes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
 .fontes>*{display:grid;gap:12px;align-content:start}
+.como{background:var(--vinho2);border-radius:14px;padding:4px 18px}.como[open]{padding-bottom:16px}.como p{margin:10px 0 0;font-size:15px;line-height:1.5}
+.regras{margin:0;padding-left:22px;display:grid;gap:10px;font-size:15px;line-height:1.5}.regras b,.como p b{color:var(--luz)}
 ol.placar{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 ol.placar li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid #ffffff1f}
 ol.placar li span{flex:1;overflow-wrap:anywhere}ol.placar b.n{font:22px/1 var(--titulo);width:74px;text-align:right}

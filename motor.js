@@ -229,12 +229,13 @@
     zero.dados.musica = pct; zero.dados.voz = +segVoz.toFixed(1);
     /* confia = 1: quem cantou foi uma pessoa perto do microfone;  0: foi uma música.
        Pausas de respiração "absolvem" vozes roucas, mas não um som que é quase todo mistura. */
-    const ouviu = quadros.filter(f => f.r > corte).length * dt;
+    const ouviu = quadros.filter(f => f.r > corte).length * dt; // segundos com som de verdade (silêncio não é música)
+    zero.dados.ouviu = +ouviu.toFixed(1);
     let confia = Math.max(rampa(pct, 16, 34), limita((sep.queda - 7.5) / 4.5) * rampa(pct, 45, 75));
     if (ouviu > 6 && confia < 0.1) zero.dados.origem = 'musica';
     if (segVoz < 0.6) return zero;
 
-    const segs = segmentar(fs), dados = { voz: +segVoz.toFixed(1), musica: pct, queda: +sep.queda.toFixed(1), oscila: +humana(segs).toFixed(4) };
+    const segs = segmentar(fs), dados = { voz: +segVoz.toFixed(1), ouviu: +ouviu.toFixed(1), musica: pct, queda: +sep.queda.toFixed(1), oscila: +humana(segs).toFixed(4) };
     if (humana(segs) < 0.004) { confia = 0; dados.origem = 'instrumento'; }
     else if (ouviu > 6 && confia < 0.1) { confia = 0; dados.origem = 'musica'; }
     const p = {};

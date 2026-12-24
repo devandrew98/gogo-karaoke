@@ -81,8 +81,9 @@
           }
           t += dur;
         }
-        // Nos duetos: linhas alternadas, e a última de cada volta é dos dois juntos
-        linhas.push({ t: ini, f: t, silabas, txt: silabas.map(x => x.s + (x.junta ? '' : ' ')).join('').trim(), q: i === m.linhas.length - 1 ? 2 : i % 2 });
+        // Nos duetos: linhas alternadas, e a última de cada volta é dos dois juntos.
+        // A cada volta quem começa troca, para os dois cantarem as mesmas partes (fáceis e difíceis)
+        linhas.push({ t: ini, f: t, silabas, txt: silabas.map(x => x.s + (x.junta ? '' : ' ')).join('').trim(), q: i === m.linhas.length - 1 ? 2 : (i + v) % 2 });
       });
       for (const a of m.acordes.split(' ')) { const [n, d] = a.split(':'); acordes.push({ t: ta, d: d * m.un, r: BASE[n] + tom, menor: false }); ta += d * m.un; }
     }

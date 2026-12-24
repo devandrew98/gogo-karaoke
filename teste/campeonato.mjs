@@ -18,9 +18,9 @@ for (let k = 0; k < 6000; k++) {
   assert(F.campeao != null);
   F.rodadas.forEach((r, i) => { const v = r.map(d => d.v); assert(new Set(v).size === v.length); if (F.rodadas[i + 1]) assert.deepEqual(F.rodadas[i + 1].flatMap(d => d.folga ? [d.a] : [d.a, d.b]).sort(), v.sort()); });
 }
-{ // equilíbrio: 60 → 72 ganha +6 e empata com quem fez 78 e não evoluiu; nunca passa de +8
+{ // equilíbrio: 60 → 70 ganha +5 e empata com quem fez 75 e não evoluiu; nunca passa de +8, e some aos 90
   const F = C.criar(['a', 'b'], ['x'], { duetos: false, equilibrio: true }); for (let i = 0; i < 2; i++) { const q = C.proximo(F).quem[0]; C.registrar(F, [{ nota: q ? 85 : 60, afinacao: 1 }]); }
-  while (F.fase === 'mata') { const q = C.proximo(F).quem[0]; C.registrar(F, [{ nota: q ? 77 : 72, afinacao: 1 }]); }
-  assert.equal(F.campeao, 0); assert.equal(F.rodadas[0][0].res[F.rodadas[0][0].a === 0 ? 0 : 1].nota, 78);
+  while (F.fase === 'mata') { const q = C.proximo(F).quem[0]; C.registrar(F, [{ nota: q ? 74 : 70, afinacao: 1 }]); }
+  assert.equal(F.campeao, 0); assert.equal(F.rodadas[0][0].res[F.rodadas[0][0].a === 0 ? 0 : 1].nota, 75);
 }
 console.log('6000 campeonatos ok —', { duetos, desempates, repescagens: repes });

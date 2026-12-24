@@ -45,6 +45,15 @@ Durante anúncios do YouTube o relógio, a letra e a gravação ficam parados: o
 
 Na nota, atraso ou velocidade diferente da letra (até 1,5 s e 5%) não tira pontos: só conta a variação de uma frase para outra.
 
+## Campeonato
+
+As regras aparecem na própria aba, em "Como funciona o campeonato" (texto em `regras()`, no `app.js`; a lógica está em `campeonato.js`).
+
+- **1ª fase:** todos cantam sozinhos, com o mesmo tipo de música. A mesma pessoa tira cerca de 10 pontos a menos numa música que só tem letra, então misturar tipos seria sorte.
+- **Duelos:** metade de cima da 1ª fase contra a metade de baixo, por sorteio.
+- **Dueto:** a cada volta da música quem começa troca, para os dois cantarem as mesmas partes.
+- **Pontos extras:** até 8 para quem supera a própria melhor nota, diminuindo acima de 70 e acabando em 90. Assim não compensa cantar mal de propósito na 1ª fase.
+
 ## Voz ou música?
 
 O motor mede que parte da energia do som é uma voz só, próxima do microfone, e o quanto o som cai entre as frases.
@@ -70,6 +79,7 @@ O botão "Testar minha voz" ensina o volume do cantor e deixa o filtro de distâ
     node teste/versao.mjs        # número da versão igual em todos os arquivos
     node teste/anuncio.mjs       # relógio do YouTube antes, durante e depois de um anúncio
     node teste/campeonato.mjs    # 6000 campeonatos simulados
+    node teste/justica.mjs       # o campeonato é justo? cantores de 12 níveis, notas do motor de verdade
 
 Em localhost, `?simular=0` coloca um cantor robô no microfone (`?simular=2` = desafinado, `?simular=musica` = música tocando).
 
