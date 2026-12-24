@@ -297,7 +297,7 @@ function preparar(at) {
     <div>${at.aviso ? `<p class="aviso">${esc(at.aviso)}</p><br>` : ''}<h2>${esc(m.nome)}</h2><small>${esc(m.autor)}</small></div>
     ${at.camp ? `<h3>${at.quem.map(esc).join(' × ')}</h3>` : campo('nome', nome, d ? L('Cantor 1', 'Singer 1', 'Cantante 1') : L('Seu nome', 'Your name', 'Tu nombre')) + (d ? campo('nome2', nome2, L('Cantor 2', 'Singer 2', 'Cantante 2')) : '')}
     ${d ? `<small>${L('O microfone é um só: o Gogó separa as vozes pelos turnos. Cante só na sua vez; no "juntos", os dois ganham os mesmos pontos.', 'There is one microphone: Gogó tells voices apart by turns. Sing only on your turn; in "together", both earn the same points.', 'Hay un solo micrófono: Gogó separa las voces por turnos. Canta solo en tu turno; en "juntos", ambos ganan los mismos puntos.')}</small>` : ''}
-    ${m.tipo === 'minha' ? `<div class="campo"><label for="fonte">${L('De onde vem a música', 'Where the music comes from', 'De dónde viene la música')}</label><select id="fonte"><option value="fora">${L('Toco por fora (Spotify, TV, caixa de som…)', 'I play it elsewhere (Spotify, TV, speaker…)', 'La pongo aparte (Spotify, TV, altavoz…)')}</option>${NO_CLAUDE ? '' : `<option value="yt" ${m.yt ? 'selected' : ''}>YouTube</option>`}<option value="arquivo" ${m.arquivo ? 'selected' : ''}>${L('Arquivo de áudio meu (nota mais precisa)', 'My own audio file (more accurate score)', 'Un archivo de audio mío (nota más precisa)')}</option></select></div><div id="fonteX" class="campo"></div>${at.camp ? '' : `<div><button class="bt b3 mini" data-a="editarLetra">${L('Corrigir a letra', 'Edit lyrics', 'Corregir la letra')}</button></div>`}`
+    ${m.tipo === 'minha' ? `<div class="campo"><label for="fonte">${L('De onde vem a música', 'Where the music comes from', 'De dónde viene la música')}</label><select id="fonte">${NO_CLAUDE ? '' : `<option value="yt">${L('Vídeo do YouTube, com o som aqui', 'YouTube video, sound plays here', 'Video de YouTube, con el sonido aquí')}</option>`}<option value="arquivo">${L('Arquivo de áudio meu (nota mais precisa)', 'My own audio file (more accurate score)', 'Un archivo de audio mío (nota más precisa)')}</option><option value="fora">${L('Toco por fora (Spotify, TV, caixa de som…)', 'I play it elsewhere (Spotify, TV, speaker…)', 'La pongo aparte (Spotify, TV, altavoz…)')}</option></select></div><div id="fonteX" class="campo"></div>${at.camp ? '' : `<div><button class="bt b3 mini" data-a="editarLetra">${L('Corrigir a letra', 'Edit lyrics', 'Corregir la letra')}</button></div>`}`
       : m.tipo === 'livre' ? `<div class="campo"><label for="qual">${L('Que música vai ser? (opcional)', 'Which song? (optional)', '¿Qué canción será? (opcional)')}</label><input id="qual" maxlength="60" autocomplete="off"></div>${NO_CLAUDE ? '' : `<div><button class="bt b2 mini" data-a="buscarQual">${L('Buscar a letra desta música', 'Find lyrics for this song', 'Buscar la letra de esta canción')}</button></div>`}<small>${L('Sabendo a música, eu meço ritmo e entradas de verdade.', 'If I know the song, I can truly measure timing and entries.', 'Si sé la canción, mido de verdad el ritmo y las entradas.')}</small><small>${L('Depois do 3, 2, 1, solte a música em qualquer lugar e cante. A nota sai quando você tocar em "Terminei" ou ficar em silêncio por 12 segundos.', 'After 3, 2, 1, start the music anywhere and sing. The score comes when you tap "Done" or stay silent for 12 seconds.', 'Después del 3, 2, 1, pon la música donde quieras y canta. La nota sale al tocar "Terminé" o tras 12 segundos de silencio.')}</small>`
       : `<div class="campo"><label for="tom">${L('Tom', 'Key', 'Tono')}: <b id="tomV">${pref.tom > 0 ? '+' : ''}${pref.tom}</b></label><input type="range" id="tom" min="-5" max="5" value="${pref.tom}"></div><small>${L('Pode cantar uma oitava abaixo ou acima, vale igual.', 'Singing an octave higher or lower counts the same.', 'Puedes cantar una octava arriba o abajo, vale igual.')}</small>`}
     </div><div>
@@ -306,19 +306,42 @@ function preparar(at) {
     <div class="campo"><div class="medidor"><i id="nivel"></i></div><div class="lado entre"><small id="micTxt">${L('Teste antes: cante um "aaa".', 'Test first: sing an "aah".', 'Prueba antes: canta una "aaa".')}</small><button class="bt b3 mini" data-a="testarMic">${L('Testar minha voz', 'Test my voice', 'Probar mi voz')}</button></div><small id="micOk" role="status">${nivelVoz != null && nivelDe === (at.camp ? at.quem[0] : nome) ? L('Voz já aprendida. Mudou de lugar ou de cantor? Teste de novo.', 'Voice already learned. New spot or new singer? Test again.', 'Voz ya aprendida. ¿Otro lugar u otro cantante? Prueba de nuevo.') : ''}</small></div>
     <div id="erro" role="alert"></div>
     <div class="lado"><button class="bt" id="vai" data-a="cantar">${L('Começar', 'Start', 'Empezar')}</button>${at.camp && Campeonato.podeTrocar(F) ? `<button class="bt b3" data-a="trocar">${L('Sortear outra', 'Draw another', 'Sortear otra')}</button>` : ''}<button class="bt b3" data-a="${at.camp ? 'camp' : 'voltarEscolha'}">${L('Voltar', 'Back', 'Volver')}</button></div></div></div></section>`);
+  // O vídeo é o padrão; só muda se a pessoa já escolheu outra coisa para esta música
+  if ($('fonte')) $('fonte').value = m.fonte && !(NO_CLAUDE && m.fonte === 'yt') ? m.fonte : m.yt && !NO_CLAUDE ? 'yt' : m.arquivo ? 'arquivo' : NO_CLAUDE ? 'fora' : 'yt';
   fonteMudou(); guiaPode();
 }
 function guiaPode() { const g = $('guia'); if (g) { g.disabled = !$('fone').checked; if (g.disabled) g.checked = false; } }
 function fonteMudou() {
   const f = $('fonte'), x = $('fonteX'); if (!f) return;
-  const m = atual.mus, link = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.nome + ' ' + (m.autor || '') + ' karaoke');
-  x.innerHTML = f.value === 'yt' ? `<label for="yt">${L('Link do vídeo de karaokê', 'Karaoke video link', 'Enlace del video de karaoke')}</label><input id="yt" type="url" value="${esc(m.yt || '')}" placeholder="https://www.youtube.com/watch?v=…"><small><a href="${esc(link)}" target="_blank" rel="noopener">${L('Procurar no YouTube', 'Search YouTube', 'Buscar en YouTube')}</a>. ${L('Prefira versões sem voz: a voz do cantor original pode ser confundida com a sua.', 'Prefer versions without vocals: the original singer could be mistaken for you.', 'Prefiere versiones sin voz: el cantante original podría confundirse contigo.')}</small>`
+  const m = atual.mus, busca = extra => esc('https://www.youtube.com/results?search_query=' + encodeURIComponent(m.nome + ' ' + (m.autor || '').replace('–', '') + extra)), id = Som.idYoutube(m.yt);
+  x.innerHTML = f.value === 'yt' ? `${id ? `<div class="previa"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" width="160" height="90"><div><b id="ytNome">${L('Vídeo escolhido', 'Video chosen', 'Video elegido')}</b><small>${L('Toca aqui dentro, com som.', 'Plays right here, with sound.', 'Suena aquí mismo.')}</small></div></div>`
+      : `<p><b>${L('Falta o vídeo desta música.', 'This song needs a video.', 'Falta el video de esta canción.')}</b> ${L('Abra a busca, copie o link do vídeo e volte aqui.', 'Open the search, copy the video link and come back.', 'Abre la búsqueda, copia el enlace del video y vuelve.')}</p>`}
+      <div class="lado"><a class="bt ${id ? 'b3' : 'b2'} mini" href="${busca(' karaoke')}" target="_blank" rel="noopener">${L('Buscar karaokê', 'Find karaoke', 'Buscar karaoke')}</a><a class="bt b3 mini" href="${busca('')}" target="_blank" rel="noopener">${L('Buscar a original', 'Find the original', 'Buscar la original')}</a></div>
+      <label for="yt">${id ? L('Trocar o vídeo', 'Change the video', 'Cambiar el video') : L('Link do vídeo', 'Video link', 'Enlace del video')}</label><div class="lado" style="flex-wrap:nowrap"><input id="yt" type="url" value="${esc(m.yt || '')}" placeholder="https://www.youtube.com/watch?v=…">${navigator.clipboard?.readText ? `<button class="bt b2 mini" data-a="colarYt">${L('Colar', 'Paste', 'Pegar')}</button>` : ''}</div>
+      <small>${L('Karaokê, sem a voz do cantor, dá a nota mais justa. Com a original, use fone.', 'Karaoke versions, without the singer, score most fairly. With the original, wear headphones.', 'El karaoke, sin la voz del cantante, da la nota más justa. Con la original, usa auriculares.')}</small>`
     : f.value === 'arquivo' ? `<label for="arq">${m.arquivo ? L('Áudio já guardado. Trocar arquivo:', 'Audio already stored. Replace file:', 'Audio ya guardado. Cambiar archivo:') : L('Arquivo de áudio', 'Audio file', 'Archivo de audio')}</label><input id="arq" type="file" accept="audio/*"><small>${L('Fica só no seu aparelho.', 'It stays on your device.', 'Se queda en tu dispositivo.')}</small>`
     : `${m.link && !m.yt ? `<div><a class="bt b2 mini" href="${esc(m.link)}" target="_blank" rel="noopener">${L('Abrir a música', 'Open the song', 'Abrir la canción')}</a></div>` : ''}<small>${L('Depois do 3, 2, 1, solte a música. Se a letra ficar fora do tempo, use os botões "Letra antes" e "Letra depois" no palco.', 'After 3, 2, 1, press play on the song. If the lyrics drift, use the "Lyrics earlier" and "Lyrics later" buttons on stage.', 'Después del 3, 2, 1, pon la canción. Si la letra no coincide, usa los botones "Letra antes" y "Letra después" en el escenario.')}</small>`;
+  if (f.value === 'yt' && id) conferirVideo(m, id);
 }
+// Mostra o nome do vídeo e avisa antes de cantar se ele não puder tocar fora do YouTube
+async function conferirVideo(m, id) {
+  const v = await Repertorio.sobreVideo(id); if (atual?.mus !== m || !$('ytNome') || Som.idYoutube(m.yt) !== id) return;
+  if (v.nome) $('ytNome').textContent = v.nome; if (v.bloqueado) falha(new Error('youtube'));
+}
+// Link novo vindo do campo, do botão Colar ou de um Ctrl+V em qualquer lugar da tela
+function usarVideo(txt) {
+  const id = Som.idYoutube(txt); if (!id || tela !== 'preparar' || !$('fonte') || NO_CLAUDE) return false;
+  const m = atual.mus; m.yt = 'https://www.youtube.com/watch?v=' + id; m.fonte = 'yt'; guarda.poe('minhas', minhas); $('erro').innerHTML = ''; $('fonte').value = 'yt'; fonteMudou(); return true;
+}
+// Voltou da busca com o link copiado? Se o navegador já tem permissão, ele entra sozinho
+addEventListener('focus', async () => {
+  if (tela !== 'preparar' || $('fonte')?.value !== 'yt' || atual.mus.yt) return;
+  try { if ((await navigator.permissions.query({ name: 'clipboard-read' })).state === 'granted') usarVideo(await navigator.clipboard.readText()); } catch { }
+});
 const erroMic = e => e?.name === 'NotAllowedError' ? (NO_CLAUDE ? L('Sem acesso ao microfone. Abra esta página no navegador do celular ou do computador (não no app do Claude) e autorize.', 'No microphone access. Open this page in your phone or computer browser (not the Claude app) and allow it.', 'Sin acceso al micrófono. Abre esta página en el navegador (no en la app de Claude) y autorízalo.') : L('O microfone está bloqueado. Toque no cadeado ao lado do endereço, libere o microfone e tente de novo.', 'The microphone is blocked. Tap the lock next to the address, allow the microphone and try again.', 'El micrófono está bloqueado. Toca el candado junto a la dirección, permítelo e inténtalo de nuevo.'))
   : e?.message === 'youtube' ? L('Este vídeo não deixa tocar fora do YouTube. Escolha outro ou toque a música por fora.', 'This video cannot be played outside YouTube. Pick another or play the song elsewhere.', 'Este video no se puede reproducir fuera de YouTube. Elige otro o pon la canción aparte.')
-  : e?.message === 'link' ? L('Cole um link de vídeo do YouTube.', 'Paste a YouTube video link.', 'Pega un enlace de video de YouTube.')
+  : e?.message === 'colar' ? L('Não achei um link do YouTube copiado. Copie o link do vídeo e toque em Colar de novo.', 'No copied YouTube link found. Copy the video link and tap Paste again.', 'No encontré un enlace de YouTube copiado. Copia el enlace del video y toca Pegar otra vez.')
+  : e?.message === 'link' ? L('Falta o link do vídeo do YouTube. Se preferir cantar sem vídeo, escolha "Toco por fora".', 'The YouTube video link is missing. To sing without a video, choose "I play it elsewhere".', 'Falta el enlace del video de YouTube. Para cantar sin video, elige "La pongo aparte".')
   : e?.message === 'arquivo' ? L('Escolha um arquivo de áudio que o navegador consiga abrir, como MP3 ou WAV.', 'Pick an audio file the browser can open, such as MP3 or WAV.', 'Elige un archivo de audio que el navegador pueda abrir, como MP3 o WAV.')
   : L('Não encontrei um microfone neste aparelho. Conecte um e tente de novo.', 'No microphone found on this device. Connect one and try again.', 'No encontré un micrófono en este dispositivo. Conecta uno e inténtalo de nuevo.');
 const falha = e => { if ($('erro')) $('erro').innerHTML = `<p class="aviso">${esc(erroMic(e))}</p>`; };
@@ -343,6 +366,7 @@ async function cantar() {
   if ($('nome2')) { nome2 = $('nome2').value.trim(); guarda.poe('nome2', nome2); at.quem[1] = nome2 || L('Cantor 2', 'Singer 2', 'Cantante 2'); }
   pref.fone = $('fone').checked; pref.guia = !!$('guia')?.checked; if ($('tom')) pref.tom = +$('tom').value; guarda.poe('pref', pref);
   const fonte = m.linhas ? 'app' : $('fonte')?.value || 'fora', arqNovo = $('arq')?.files[0], linkYt = $('yt')?.value;
+  if ($('fonte')) { m.fonte = fonte; guarda.poe('minhas', minhas); }
   at.rotulo = $('qual')?.value.trim() || m.nome;
   const b = $('vai'), txt = b.textContent; b.disabled = true; b.textContent = L('Preparando…', 'Getting ready…', 'Preparando…');
   const s = { m, fonte, quem: at.quem, quadros: [], corte: -48, linhas: null, notas: null, croma: null, vivo: at.quem.map(() => 0), gravando: false, ultVoz: 0, aj: { a: 0, k: 0 }, ancoras: [], mapa: null,
@@ -363,6 +387,7 @@ async function cantar() {
     ${d ? '<div class="vez" id="vez">&nbsp;</div>' : ''}${fonte === 'yt' ? '<div class="video"><div id="yt1"></div></div>' : ''}
     <canvas id="pista" aria-label="${L('Desenho da sua voz em tempo real', 'Your voice drawn live', 'Dibujo de tu voz en vivo')}"></canvas>
     <div class="letra" id="letra">${s.parada ? `<div style="max-height:34vh;overflow:auto;white-space:pre-line">${esc(s.parada)}</div>` : ''}</div>
+    <p class="dicaT" id="dicaT" role="status" hidden></p>
     <div class="lado" style="justify-content:center">${s.linhas && !s.notas ? `<button class="bt b2 mini" data-a="sincro">${L('A 1ª frase começou agora', 'First phrase starts now', 'La 1ª frase empezó ahora')}</button><button class="bt b3 mini" data-a="lrc" data-d="-0.5">${L('Letra antes', 'Lyrics earlier', 'Letra antes')}</button><button class="bt b3 mini" data-a="lrc" data-d="0.5">${L('Letra depois', 'Lyrics later', 'Letra después')}</button>` : ''}<button class="bt b3 mini" data-a="telao">${L('Telão', 'Big screen', 'Pantalla grande')}</button><button class="bt mini" data-a="terminar">${L('Terminei', 'Done', 'Terminé')}</button><button class="bt b3 mini" data-a="cancelar">${L('Cancelar', 'Cancel', 'Cancelar')}</button></div>
     <div class="conta" id="conta"><h2>${d ? s.quem.map(esc).join(' × ') : esc(s.quem[0])}</h2><b id="cn">3</b><p>${L('Silêncio: medindo o barulho da sala…', 'Quiet: measuring room noise…', 'Silencio: midiendo el ruido de la sala…')}</p></div></div>`);
   if (fonte === 'yt') { try { await Som.prepararYoutube(Som.idYoutube(linkYt), 'yt1'); m.yt = linkYt; guarda.poe('minhas', minhas); s.chave = Som.idYoutube(linkYt); } catch (e) { if (sessao !== s) return; Som.fecharMic(); Som.parar(); preparar(at); $('fonte').value = 'yt'; fonteMudou(); return falha(e); } if (sessao !== s) return Som.parar(); }
@@ -371,7 +396,7 @@ async function cantar() {
   if (s.base && s.chave) { // letra no tempo deste vídeo
     if (m.sinc?.[s.chave]) ajustarLetra(s, m.sinc[s.chave]); else if (NO_CLAUDE === false) await Promise.race([letraDoVideo(s, Som.duracao()), new Promise(r => setTimeout(r, 4000))]);
     if (sessao !== s) return Som.parar();
-    if (s.outra) $('ouve').textContent = ' · ' + L('letra de outra versão: toque no botão amarelo quando a 1ª frase começar', 'lyrics from another version: tap the yellow button when the first phrase starts', 'letra de otra versión: toca el botón amarillo cuando empiece la 1ª frase');
+    if (s.outra) dicaTempo(L('Este vídeo tem outra duração, então a letra pode sair do tempo. Quando a 1ª frase começar, toque em "A 1ª frase começou agora".', 'This video has a different length, so the lyrics may drift. When the first phrase starts, tap "First phrase starts now".', 'Este video tiene otra duración, así que la letra puede desfasarse. Cuando empiece la 1ª frase, toca "La 1ª frase empezó ahora".'));
   }
 
   /* Contagem 3, 2, 1: mede o volume da sala (já com o acompanhamento tocando) para saber o que NÃO é voz */
@@ -418,7 +443,7 @@ function avaliarCantor(s, i, ate) {
 function aoVivo(s) {
   if (sessao !== s || !s.gravando) return; const t = Som.tempo();
   s.quem.forEach((_, i) => { const r = avaliarCantor(s, i, t - .4); if (r.nota || t > 8) { s.vivo[i] = r.nota; $('v' + i).textContent = Math.round(r.nota); }
-    if (!i && s.base && s.quem.length === 1) { const e = encaixeFirme(r.dados, t, 4); if (e) s.mapa = e; } // a letra segue a música que você está seguindo
+    if (!i && s.base && s.quem.length === 1) { const e = encaixeFirme(r.dados, t, 4); if (e) { s.mapa = e; dicaTempo(''); } } // a letra segue a música que você está seguindo
     if (!i && $('ouve')) $('ouve').textContent = r.dados.origem || r.dados.musica > 34 ? ' · ' + L('ouço mais música que voz', 'hearing more music than voice', 'oigo más música que voz') : ''; });
 }
 /* Pista: blocos = notas da música; linha = a sua voz */
@@ -624,12 +649,13 @@ function encaixeFirme(d, t, min) {
   return Math.abs(e.l + e.k * (t - e.t0)) > .45 ? e : null;
 }
 // Entre as letras publicadas, a que tem a mesma duração do vídeo é a que foi cronometrada para ele
+const dicaTempo = t => { if ($('dicaT')) { $('dicaT').textContent = t; $('dicaT').hidden = !t; } };
 async function letraDoVideo(s, dur) {
   const m = s.m; if (!m.dur || m.mao || !dur || Math.abs(m.dur - dur) <= 2) return;
   try {
     const v = await Repertorio.versaoPara(m, dur); if (!v || Math.abs(v.duration - dur) > 2) { if (Math.abs(m.dur - dur) > 4) s.outra = true; return; }
     // muita gente publica a mesma letra com outra duração: se os tempos são iguais, fica a atual (que pode ter palavra por palavra)
-    const p = Repertorio.lerLrc(m.lrc), n = Repertorio.lerLrc(v.syncedLyrics); if (p.length && Math.abs(p[0].t - n[0].t) < .4 && Math.abs(p[p.length - 1].t - n[n.length - 1].t) < .6) return;
+    const p = Repertorio.lerLrc(m.lrc), n = Repertorio.lerLrc(v.syncedLyrics); if (p.length && Math.abs(p[0].t - n[0].t) < .4 && Math.abs(p[p.length - 1].t - n[n.length - 1].t) < .6) { s.outra = Math.abs(m.dur - dur) > 4; return; }
     Object.assign(m, { lrc: v.syncedLyrics, palavras: v.hasWordSync ? v.lyricsfile : undefined, dur: v.duration }); guarda.poe('minhas', minhas);
     s.base = linhasDe(m); s.linhas = s.base; s.dur0 = s.dur = Math.max(m.dur, s.base[s.base.length - 1].f + 3);
   } catch { s.outra = true; }
@@ -651,6 +677,7 @@ const ACOES = {
     try { pref.telao ? await document.documentElement.requestFullscreen?.() : document.fullscreenElement && await document.exitFullscreen(); } catch { }
   },
   apagarMusica(b) { minhas = minhas.filter(m => m.id !== b.dataset.id); Repertorio.audios.tira(b.dataset.id); guarda.poe('minhas', minhas); escolha(tela.slice(8)); },
+  async colarYt() { let t = ''; try { t = await navigator.clipboard.readText(); } catch { } if (!usarVideo(t)) { $('yt').focus(); falha(new Error('colar')); } },
   testarMic, cantar, terminar, cancelar,
   lrc(b) { const s = sessao; if (!s?.base) return; const d = +b.dataset.d; s.ancoras.forEach(x => { x.t += d; }); ajustarLetra(s, { a: s.aj.a + d, k: s.aj.k }); },
   /* 1º toque = a 1ª frase começou; depois, a frase mais próxima. Um toque acerta o começo;
@@ -659,7 +686,7 @@ const ACOES = {
     const s = sessao; if (!s?.base || Som.anuncio()) return; const t = Som.tempo() - .18, tl = tLetra(s, t); // 0,18 s = reação de quem toca
     const i = s.ancoras.length ? s.linhas.reduce((a, x, n) => Math.abs(x.t - tl) < Math.abs(s.linhas[a].t - tl) ? n : a, 0) : 0, x = s.base[i].t;
     s.ancoras = [...s.ancoras.filter(p => p.x !== x), { x, t }]; const p = s.ancoras[0], k = x - p.x > 15 ? Math.max(-.08, Math.min(.08, (t - p.t) / (x - p.x) - 1)) : s.aj.k;
-    ajustarLetra(s, { a: t - (1 + k) * x, k }); b.textContent = L('Esta frase começou agora', 'This phrase starts now', 'Esta frase empezó ahora');
+    dicaTempo(''); ajustarLetra(s, { a: t - (1 + k) * x, k }); b.textContent = L('Esta frase começou agora', 'This phrase starts now', 'Esta frase empezó ahora');
   },
   treino, limparPlacar() { dialogo(`<h2>${L('Apagar o placar?', 'Clear the leaderboard?', '¿Borrar el marcador?')}</h2><div class="lado"><button class="bt" data-a="limparSim">${L('Apagar', 'Clear', 'Borrar')}</button><button class="bt b3" data-a="fechar">${L('Voltar', 'Back', 'Volver')}</button></div>`); },
   limparSim() { placar = []; guarda.poe('placar', placar); $('dlg').close(); inicio(); },
@@ -681,7 +708,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'lingua') { lg = +t.value; guarda.poe('lingua', lg); topo(); ({ inicio, camp, campSetup, preparar: () => preparar(atual) }[tela] || (tela.startsWith('escolha-') ? () => escolha(tela.slice(8)) : () => { }))(); }
-  if (t.id === 'fonte') fonteMudou(); if (t.id === 'fone') guiaPode();
+  if (t.id === 'yt') usarVideo(t.value); if (t.id === 'fonte') fonteMudou(); if (t.id === 'fone') guiaPode();
   if (t.dataset.cfg) { cfg[t.dataset.cfg] = t.checked; guarda.poe('cfg', cfg); }
 });
 document.addEventListener('input', e => {
@@ -693,6 +720,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'fBusca') buscar($('busca').value.trim());
   if (e.target.id === 'fNome') { const n = $('novoNome').value.trim(); if (n && nomes.length < 32) { nomes.push(nomes.includes(n) ? n + ' ' + (nomes.length + 1) : n); guarda.poe('nomes', nomes); campSetup(); } $('novoNome').focus(); }
 });
+document.addEventListener('paste', e => { if (usarVideo(e.clipboardData?.getData('text') || '')) e.preventDefault(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._instalar = e; if (tela === 'inicio') inicio(); });
 
 /* Cantor de mentira para testes, só em localhost:  ?simular=0 (perfeito) … ?simular=2 (desafinado em semitons) */

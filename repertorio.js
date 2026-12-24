@@ -38,6 +38,10 @@
     const resto = txt.replace(/https?:\/\/\S+/g, ' ').trim(); if (resto.length > 3) return { busca: limparTitulo(resto), titulo: limparTitulo(resto), link: l.url };
     throw new Error('outro');
   }
+  // Nome do vídeo; bloqueado = o dono não deixa tocar em outros sites (o YouTube responde 401 ou 403)
+  async function sobreVideo(id) {
+    try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); return r.ok ? { nome: (await r.json()).title } : { bloqueado: r.status === 401 || r.status === 403 }; } catch { return {}; }
+  }
   async function buscarLetras(id) {
     const acha = async q => pega('https://lrclib.net/api/search?q=' + encodeURIComponent(q));
     let a = await acha(id.busca); if (!a.length && id.soTitulo && id.soTitulo !== id.busca) a = await acha(id.soTitulo);
@@ -115,5 +119,5 @@
   const caixa = async (modo, f) => { const d = await banco(); try { return await new Promise((ok, no) => { const r = f(d.transaction('audio', modo).objectStore('audio')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } finally { d.close(); } };
   const audios = { poe: (id, a) => caixa('readwrite', s => s.put(a, id)).catch(() => { }), le: id => caixa('readonly', s => s.get(id)).catch(() => null), tira: id => caixa('readwrite', s => s.delete(id)).catch(() => { }) };
 
-  raiz.Repertorio = { limparTitulo, lerLink, identificar, buscarLetras, versaoPara, lerPalavras, lerLrc, casar, paraLrc, quebrar, tempoLrc, audios };
+  raiz.Repertorio = { limparTitulo, lerLink, identificar, sobreVideo, buscarLetras, versaoPara, lerPalavras, lerLrc, casar, paraLrc, quebrar, tempoLrc, audios };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

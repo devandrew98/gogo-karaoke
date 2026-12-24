@@ -25,6 +25,8 @@ Abra http://localhost:5195. O microfone só funciona em `localhost` ou em site c
 2. **Sem letra publicada** (lançamentos): cole a letra e toque na tela no começo de cada frase enquanto a música toca.
 3. **Sem letra nenhuma**: com o arquivo de áudio, o aparelho escreve a letra sozinho (modelo aberto Whisper, ~80 MB na primeira vez). Experimental.
 
+O vídeo do YouTube é o padrão de toda música e toca dentro do Gogó, com som. Quando a música entra pelo nome ou pelo Spotify, a tela pede o vídeo: um botão abre a busca pronta e o link entra com Colar ou Ctrl+V. Achar o vídeo sozinho exigiria uma chave da YouTube Data API (100 buscas por dia no plano gratuito).
+
 Com o site instalado no Android, "Compartilhar → Gogó" em outro app já abre a busca. Também funciona o endereço `?musica=nome ou link`.
 
 **Spotify com login:** não foi feito de propósito. A política de desenvolvedores proíbe jogos, letras de outro serviço e sincronização.
